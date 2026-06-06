@@ -39,3 +39,7 @@ backend/supabase/.temp/
 # ===== Coverage / Tests =====
 coverage/
 .nyc_output/
+
+# Environment files (cada miembro tiene su copia local)
+app/src/environments/environment.ts
+app/src/environments/environment.prod.ts

@@ -30,11 +30,60 @@ npm install
 ionic serve
 ```
 
+> ⚠️ Antes de arrancar la app por primera vez, hay que configurar las credenciales de Supabase en `app/src/environments/environment.ts`. Ver sección [Backend (Supabase)](#backend-supabase) abajo.
+
 ## Documentación
 
-- [PRD](docs/PRD.md) — Requisitos del producto
+- [PRD](docs/prd.md) — Requisitos del producto
 - [Contrato de API](docs/api-contract.md) — Endpoints expuestos por el backend
 - [Diseño](docs/figma/) — Capturas del diseño en Figma
+
+---
+
+## Backend (Supabase)
+
+El backend está alojado en **un único proyecto compartido de Supabase**. Los 8 miembros del equipo apuntan a la misma instancia, lo que asegura que todos trabajamos sobre el mismo schema y los mismos datos en todo momento.
+
+### Acceso al proyecto
+
+- **Owner del proyecto:** Darío (cuenta personal de Supabase).
+- **Los 7 miembros restantes** han sido invitados al proyecto con rol **Developer** desde `Organization Settings → Team`. Esto les permite ver y modificar el panel sin riesgo de borrar el proyecto.
+- **Credenciales (Project URL + anon key):** se comparten por el canal privado del grupo. **No se suben al repo bajo ningún concepto.**
+
+### Configuración local
+
+Cada miembro, al clonar el repo, debe crear su propio archivo de entorno:
+
+1. Copiar `app/src/environments/environment.example.ts` a `app/src/environments/environment.ts`.
+2. Pegar la `Project URL` y la `anon public key` que ha compartido el grupo.
+
+El archivo `environment.ts` está incluido en `.gitignore` para evitar subir claves al repo.
+
+### Política de cambios en el schema
+
+Aunque trabajamos sobre un proyecto compartido sin tooling de migraciones automatizado, **versionamos manualmente todos los cambios de schema** para que queden registrados en Git:
+
+1. Cuando alguien necesita crear/modificar una tabla, política RLS, función o Edge Function, lo hace **en el panel de Supabase** (SQL Editor o Table Editor).
+2. Inmediatamente después, **copia el SQL ejecutado** y lo guarda en `backend/supabase/migrations/` siguiendo la convención:
+
+   ```
+   001_create_profiles.sql
+   002_add_rls_profiles.sql
+   003_create_lots.sql
+   ...
+   ```
+
+3. Lo commitea junto con el código de la feature en la misma PR.
+
+Esto nos permite:
+
+- Tener trazabilidad completa del schema en Git.
+- Reproducir la BD desde cero si algún día hay que migrar.
+- Defender el "cómo" del backend en la entrega (responde al enunciado: *"Consensuad la interfaz API, y decidid quiénes la van a implementar y cómo"*).
+
+### Aviso
+
+> ⚠️ Al ser una BD compartida, **cualquier cambio destructivo afecta a los 8**. Antes de borrar tablas, modificar columnas existentes o cambiar políticas RLS, avisad en el grupo. Para pruebas de datos, usad usuarios y registros propios con prefijos identificables (ej. `[DARIO_TEST]`).
 
 ---
 
@@ -57,7 +106,7 @@ El equipo está formado por **8 miembros** y el trabajo se divide en **features 
 
 | Miembro | Feature |
 |---|---|
-| Darío         | Feature 1 |
+| Darío | Feature 1 — Autenticación y Roles |
 | _Por asignar_ | Feature X |
 | _Por asignar_ | Feature X |
 | _Por asignar_ | Feature X |
@@ -66,7 +115,12 @@ El equipo está formado por **8 miembros** y el trabajo se divide en **features 
 | _Por asignar_ | Feature X |
 | _Por asignar_ | Feature X |
 
+### Orden de implementación recomendado
 
+1. **Semana 1:** Feature 1 (Auth) bloquea al resto → debe arrancar primero.
+2. **Semana 2-3:** Features 2, 3, 4 en paralelo (núcleo del ciclo Publicar-Reclamar).
+3. **Semana 4:** Features 5, 6, 7 en paralelo.
+4. **Semana 5:** Feature 8 (depende de tener datos de impacto reales) + integración final.
 
 ## Convenciones
 
