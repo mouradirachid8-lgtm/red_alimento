@@ -1,13 +1,219 @@
-<ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title>create</ion-title>
-  </ion-toolbar>
-</ion-header>
+<ion-content [fullscreen]="true" class="create-screen">
+  <div class="mobile-shell">
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">create</ion-title>
-    </ion-toolbar>
-  </ion-header>
+    <ng-container *ngIf="!createdLot; else successView">
+      <div class="page-topbar">
+        <h1>Crear Nuevo Pedido</h1>
+        <p>Comparte alimento y genera impacto</p>
+      </div>
+
+      <div class="card">
+        <h2>Información del Producto</h2>
+
+        <div class="field-group">
+          <label>Nombre del producto *</label>
+          <input
+            type="text"
+            [(ngModel)]="name"
+            placeholder="Ej: Frutas y verduras frescas"
+          />
+        </div>
+
+        <div class="field-group">
+          <label>Descripción</label>
+          <textarea
+            [(ngModel)]="description"
+            placeholder="Describe el contenido del lote..."
+          ></textarea>
+        </div>
+
+        <div class="field-group">
+          <label>Peso total (kg) *</label>
+          <input
+            type="number"
+            [(ngModel)]="weightKg"
+            placeholder="Ej: 5.2"
+          />
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Categorías *</h2>
+
+        <div class="chips-grid">
+          <button
+            type="button"
+            class="chip"
+            *ngFor="let item of categories"
+            [class.active]="category === item.value"
+            (click)="selectCategory(item.value)"
+          >
+            {{ item.label }}
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Nivel de urgencia</h2>
+
+        <div class="urgency-row">
+          <button
+            type="button"
+            class="urgency-button"
+            *ngFor="let item of urgencyOptions"
+            [class.active]="urgency === item.value"
+            [class.urgent-active]="urgency === item.value && item.value === 'high'"
+            [class.medium-active]="urgency === item.value && item.value === 'medium'"
+            [class.low-active]="urgency === item.value && item.value === 'low'"
+            (click)="selectUrgency(item.value)"
+          >
+            <span class="dot" [ngClass]="item.dotClass"></span>
+            <span>{{ item.label }}</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="card small-card">
+        <h2 class="icon-title">
+          <ion-icon name="time-outline"></ion-icon>
+          Tiempo hasta caducidad
+        </h2>
+
+        <div class="field-group">
+          <input
+            type="number"
+            [(ngModel)]="expirationMinutes"
+            placeholder="Minutos"
+          />
+        </div>
+      </div>
+
+      <div class="card small-card">
+        <h2 class="icon-title">
+          <ion-icon name="location-outline"></ion-icon>
+          Dirección de entrega
+        </h2>
+
+        <div class="field-group">
+          <textarea
+            [(ngModel)]="address"
+            placeholder="Ej: Plaza mayor 123, Madrid"
+          ></textarea>
+        </div>
+      </div>
+
+      <p class="error-text" *ngIf="errorMessage">{{ errorMessage }}</p>
+
+      <div class="bottom-actions">
+        <button type="button" class="secondary-btn">Ver mis pedidos</button>
+
+        <button
+          type="button"
+          class="primary-btn"
+          [disabled]="isSaving"
+          (click)="publishLot()"
+        >
+          {{ isSaving ? 'Publicando...' : 'Publicar pedido' }}
+        </button>
+      </div>
+    </ng-container>
+
+    <ng-template #successView>
+      <div class="page-topbar success-topbar">
+        <div class="back-row">
+          <button type="button" class="back-button" (click)="backToForm()">
+            <ion-icon name="chevron-back-outline"></ion-icon>
+          </button>
+
+          <div>
+            <h1>Pedido Creado</h1>
+            <p>Tu pedido ya está visible</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="success-hero">
+        <div class="success-icon">
+          <ion-icon name="checkmark-outline"></ion-icon>
+        </div>
+
+        <h2>¡Pedido Publicado!</h2>
+        <p>Tu pedido ya está visible para los recolectores cerca de ti</p>
+      </div>
+
+      <div class="card">
+        <h2>Resumen del Pedido</h2>
+
+        <div class="summary-row">
+          <span>Producto:</span>
+          <strong>{{ createdLot?.name }}</strong>
+        </div>
+
+        <div class="summary-row">
+          <span>Peso:</span>
+          <strong>{{ createdLot?.weight_kg }} kg</strong>
+        </div>
+
+        <div class="summary-row">
+          <span>Categoría:</span>
+          <strong>{{ createdLot?.category }}</strong>
+        </div>
+
+        <div class="summary-row">
+          <span>Urgencia:</span>
+          <span class="badge">{{ createdLot?.urgency }}</span>
+        </div>
+
+        <div class="summary-row">
+          <span>Dirección:</span>
+          <strong>{{ createdLot?.address }}</strong>
+        </div>
+      </div>
+
+      <div class="card info-card">
+        <div class="info-header">
+          <div class="mini-icon">
+            <ion-icon name="time-outline"></ion-icon>
+          </div>
+
+          <div>
+            <h3>¿Qué sigue?</h3>
+            <p>
+              Recibirás una notificación cuando un recolector acepte tu pedido.
+              Mantén tu teléfono cerca.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Impacto Esperado</h2>
+        <p class="impact-subtitle">Al compartir este pedido, ayudarás a:</p>
+
+        <div class="impact-grid">
+          <div class="impact-box">
+            <strong>{{ createdLot?.weight_kg }} kg</strong>
+            <span>Alimento rescatado</span>
+          </div>
+
+          <div class="impact-box">
+            <strong>{{ ((createdLot?.weight_kg || 0) * 3).toFixed(1) }} kg</strong>
+            <span>CO₂ evitado</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="confirmation-actions">
+        <button type="button" class="primary-btn full-btn" (click)="backToForm()">
+          <ion-icon name="arrow-back-outline"></ion-icon>
+          Volver al inicio
+        </button>
+
+        <button type="button" class="secondary-btn full-btn">
+          Ver mis pedidos activos
+        </button>
+      </div>
+    </ng-template>
+
+  </div>
 </ion-content>
