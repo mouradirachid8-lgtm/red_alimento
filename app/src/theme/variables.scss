@@ -1,2 +1,80 @@
-// For information on how to create your own theme, please refer to:
-// https://ionicframework.com/docs/theming/
+// =====================================================================
+// RedAlimento – Sistema de diseño
+// =====================================================================
+// Paleta inspirada en biomímesis: micelio, polinizadores, vegetación.
+// Las variables --ra-* son propias del proyecto.
+// Las variables --ion-* sobrescriben el tema por defecto de Ionic.
+// =====================================================================
+
+:root {
+  // ----- Paleta base RedAlimento ----------------------------------------
+  --ra-green-900: #1F3D2A;   // verde más oscuro (apenas usado)
+  --ra-green-800: #2D5A3D;   // verde principal — logo, CTAs, headings
+  --ra-green-600: #4A7D5C;   // verde medio — hero, marcadores
+  --ra-green-400: #8FB39E;   // verde claro — superficies suaves
+  --ra-green-100: #E8F0EA;   // verde casi blanco — backgrounds
+
+  --ra-orange-500: #E78A1F;  // urgente, badge "ACTIVE NETWORK"
+  --ra-orange-300: #F5B556;  // urgencia "media"
+  --ra-yellow-200: #F8D78A;  // alertas suaves
+
+  --ra-cream-50:  #FAF8F3;   // fondo principal (crema)
+  --ra-cream-100: #F2EFE7;   // superficies elevadas
+
+  --ra-gray-100: #ECEAE6;    // bordes/inputs
+  --ra-gray-300: #C7C4BC;    // texto deshabilitado
+  --ra-gray-600: #6B6862;    // texto secundario
+  --ra-gray-900: #1F1F1D;    // texto principal
+
+  --ra-danger:   #C04E3E;
+  --ra-success:  var(--ra-green-800);
+
+  // ----- Radios y formas ------------------------------------------------
+  --ra-radius-sm: 12px;
+  --ra-radius-md: 20px;
+  --ra-radius-lg: 32px;
+  --ra-radius-pill: 999px;
+
+  // ----- Sombras --------------------------------------------------------
+  --ra-shadow-soft: 0 4px 16px rgba(31, 61, 42, 0.08);
+  --ra-shadow-card: 0 6px 24px rgba(31, 61, 42, 0.12);
+
+  // ----- Tipografía -----------------------------------------------------
+  --ra-font-display: 'Fraunces', 'Georgia', serif;
+  --ra-font-body:    'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+
+
+  // =====================================================================
+  // Mapeo a las variables de Ionic
+  // =====================================================================
+
+  // Color primario (verde principal)
+  --ion-color-primary: var(--ra-green-800);
+  --ion-color-primary-rgb: 45, 90, 61;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: var(--ra-green-900);
+  --ion-color-primary-tint: var(--ra-green-600);
+
+  // Color secundario (naranja para urgencias)
+  --ion-color-secondary: var(--ra-orange-500);
+  --ion-color-secondary-rgb: 231, 138, 31;
+  --ion-color-secondary-contrast: #ffffff;
+  --ion-color-secondary-contrast-rgb: 255, 255, 255;
+  --ion-color-secondary-shade: #C97515;
+  --ion-color-secondary-tint: #EAA050;
+
+  // Danger (errores)
+  --ion-color-danger: var(--ra-danger);
+  --ion-color-danger-rgb: 192, 78, 62;
+  --ion-color-danger-contrast: #ffffff;
+  --ion-color-danger-contrast-rgb: 255, 255, 255;
+  --ion-color-danger-shade: #A8412F;
+  --ion-color-danger-tint: #CB6E61;
+
+  // Background y texto
+  --ion-background-color: var(--ra-cream-50);
+  --ion-background-color-rgb: 250, 248, 243;
+  --ion-text-color: var(--ra-gray-900);
+  --ion-text-color-rgb: 31, 31, 29;
+}
