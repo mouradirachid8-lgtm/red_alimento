@@ -107,7 +107,7 @@ El equipo está formado por **8 miembros** y el trabajo se divide en **features 
 | Miembro | Feature |
 |---|---|
 | Darío | Feature 1 — Autenticación y Roles |
-| _Por asignar_ | Feature X |
+| Iñaki | Feature 2 - Mapa y Geolocalización (Biome)|
 | Gabriel | Feature 3 — Publicación de Lotes (Create) |
 | Daniel | Feature 4 - Detalle y Reclamación |
 | _Por asignar_ | Feature X |
