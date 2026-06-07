@@ -112,7 +112,7 @@ El equipo está formado por **8 miembros** y el trabajo se divide en **features 
 | _Por asignar_ | Feature X |
 | _Por asignar_ | Feature X |
 | _Por asignar_ | Feature X |
-| _Por asignar_ | Feature X |
+| Alberto | Feature 7 — Impact Dashboard y Perfil |
 | _Por asignar_ | Feature X |
 
 ### Orden de implementación recomendado
