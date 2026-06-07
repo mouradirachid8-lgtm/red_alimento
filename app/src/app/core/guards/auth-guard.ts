@@ -4,13 +4,14 @@ import { AuthService } from '../services/auth';
 
 /**
  * Guard que protege rutas que requieren sesión activa.
- * Si no hay usuario logueado, redirige a /auth/login.
+ * Espera a que el AuthService haya terminado de inicializar antes de decidir.
  */
-export const authGuard: CanActivateFn = () => {
+export const authGuard: CanActivateFn = async () => {
   const authService = inject(AuthService);
   const router = inject(Router);
 
-  if (authService.isAuthenticatedSync()) {
+  const authenticated = await authService.waitUntilReady();
+  if (authenticated) {
     return true;
   }
 
@@ -20,14 +21,13 @@ export const authGuard: CanActivateFn = () => {
 
 /**
  * Guard inverso: solo deja pasar si NO hay sesión.
- * Útil para /auth/login y /auth/register: si el usuario ya está logueado,
- * no tiene sentido enseñarle el login otra vez, lo mandamos a la app.
  */
-export const guestGuard: CanActivateFn = () => {
+export const guestGuard: CanActivateFn = async () => {
   const authService = inject(AuthService);
   const router = inject(Router);
 
-  if (!authService.isAuthenticatedSync()) {
+  const authenticated = await authService.waitUntilReady();
+  if (!authenticated) {
     return true;
   }
 

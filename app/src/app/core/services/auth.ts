@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
-import { BehaviorSubject, Observable, from, map } from 'rxjs';
-import { Session, User, AuthChangeEvent } from '@supabase/supabase-js';
+import { BehaviorSubject, Observable, filter, firstValueFrom, from, map } from 'rxjs';
+import { AuthChangeEvent, Session, User } from '@supabase/supabase-js';
 import { SupabaseService } from './supabase';
 import { LoginPayload, SignupPayload, UserProfile } from 'src/app/models';
 
@@ -10,14 +10,18 @@ import { LoginPayload, SignupPayload, UserProfile } from 'src/app/models';
 export class AuthService {
   /**
    * Sesión actual (null si no hay usuario logueado).
-   * Las pantallas y guards se suscriben aquí para reaccionar a cambios.
    */
   private readonly _session$ = new BehaviorSubject<Session | null>(null);
   readonly session$: Observable<Session | null> = this._session$.asObservable();
 
   /**
-   * Indica si hay un usuario logueado. Útil para guards y *ngIf en templates.
+   * Flag interno: true cuando ya hemos consultado la sesión inicial de
+   * Supabase (sea cual sea el resultado). Antes de eso, los guards deben
+   * esperar.
    */
+  private readonly _ready$ = new BehaviorSubject<boolean>(false);
+  readonly ready$: Observable<boolean> = this._ready$.asObservable();
+
   readonly isAuthenticated$: Observable<boolean> = this.session$.pipe(
     map((session) => !!session)
   );
@@ -26,13 +30,10 @@ export class AuthService {
     this.initSessionTracking();
   }
 
-  /**
-   * Recupera la sesión que persistió Supabase en localStorage y
-   * se suscribe a cambios (login, logout, refresh de token).
-   */
   private async initSessionTracking(): Promise<void> {
     const { data } = await this.supabase.client.auth.getSession();
     this._session$.next(data.session);
+    this._ready$.next(true);
 
     this.supabase.client.auth.onAuthStateChange(
       (_event: AuthChangeEvent, session: Session | null) => {
@@ -42,10 +43,14 @@ export class AuthService {
   }
 
   /**
-   * Registra un usuario nuevo (Join the Symbiosis).
-   * Los campos extra (name, role, location) van en raw_user_meta_data
-   * y el trigger handle_new_user los copia a public.profiles.
+   * Espera a que la sesión inicial esté lista y devuelve si hay usuario
+   * autenticado. Lo usan los guards.
    */
+  async waitUntilReady(): Promise<boolean> {
+    await firstValueFrom(this._ready$.pipe(filter((ready) => ready)));
+    return !!this._session$.value;
+  }
+
   signup(payload: SignupPayload): Observable<User | null> {
     const request = this.supabase.client.auth.signUp({
       email: payload.email,
@@ -67,9 +72,6 @@ export class AuthService {
     );
   }
 
-  /**
-   * Login con email y contraseña.
-   */
   login(payload: LoginPayload): Observable<Session> {
     const request = this.supabase.client.auth.signInWithPassword({
       email: payload.email,
@@ -84,9 +86,6 @@ export class AuthService {
     );
   }
 
-  /**
-   * Cierra sesión y limpia el estado local.
-   */
   logout(): Observable<void> {
     return from(this.supabase.client.auth.signOut()).pipe(
       map(({ error }) => {
@@ -95,10 +94,6 @@ export class AuthService {
     );
   }
 
-  /**
-   * Devuelve el profile (desde public.profiles) del usuario autenticado.
-   * Útil para mostrar nombre, rol, etc. en la app.
-   */
   getCurrentProfile(): Observable<UserProfile | null> {
     const session = this._session$.value;
     if (!session) {
@@ -119,10 +114,6 @@ export class AuthService {
     );
   }
 
-  /**
-   * Helper síncrono: ¿hay sesión activa ahora mismo?
-   * Útil para guards que necesitan responder al instante.
-   */
   isAuthenticatedSync(): boolean {
     return !!this._session$.value;
   }
