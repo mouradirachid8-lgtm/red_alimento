@@ -1,0 +1,42 @@
+.app-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: var(--ra-cream-50);
+}
+
+.splash-logo {
+  width: 180px;
+  height: 180px;
+  border-radius: var(--ra-radius-lg);
+  object-fit: cover;
+  box-shadow: var(--ra-shadow-card);
+  margin-bottom: 16px;
+}
+
+.splash-name {
+  font-family: var(--ra-font-display);
+  font-size: 32px;
+  font-weight: 800;
+  color: var(--ra-green-800);
+  margin: 0;
+  letter-spacing: -0.02em;
+}
+
+.splash-tagline {
+  font-family: var(--ra-font-body);
+  font-size: 14px;
+  color: var(--ra-gray-600);
+  margin: 0;
+}
+
+.splash-spinner {
+  margin-top: 24px;
+  color: var(--ra-green-800);
+  --color: var(--ra-green-800);
+}

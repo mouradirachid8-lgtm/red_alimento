@@ -1,0 +1,92 @@
+ion-content, #map {
+	height: 100%;
+}
+
+#map {
+	width: 100%;
+	/* Make full-viewport so there is no white bar at the top */
+	height: 100vh;
+	display: block;
+	position: relative;
+}
+
+.leaflet-container {
+	font: inherit;
+}
+
+/* Biome top card */
+.biome-top {
+	position: fixed;
+	top: 48px; /* move further below the toolbar to avoid overlap */
+	left: 12px;
+	right: 12px;
+	z-index: 1100;
+	display: flex;
+	justify-content: space-between;
+	gap: 12px;
+	pointer-events: none; /* allow clicks to pass to map except controls */
+}
+
+/* Hide the internal toolbar-content for this page to avoid it overlapping the map */
+:host ::ng-deep ion-toolbar .toolbar-content {
+	display: none !important;
+}
+
+/* Hide the page's top header so the map can reach the top of the viewport */
+:host ::ng-deep ion-header {
+	display: none !important;
+}
+
+/* Hide collapsed header/title inside content to avoid duplicate 'biome' text */
+:host ::ng-deep ion-header[collapse="condense"] { display: none !important; }
+
+/* Move Leaflet left-side controls (zoom) to the right so they don't collide with the card */
+/* Move left controls to right, but push them down so they don't overlap the card */
+:host ::ng-deep .leaflet-top.leaflet-left { left: auto !important; right: 12px !important; }
+:host ::ng-deep .leaflet-bottom.leaflet-left { left: auto !important; right: 12px !important; }
+:host ::ng-deep .leaflet-top.leaflet-right { top: 160px !important; }
+:host ::ng-deep .leaflet-top.leaflet-left { top: 160px !important; }
+
+/* Slightly reduce map grid opacity when card is visible */
+#map::before { opacity: 0.85; }
+
+.biome-card {
+	pointer-events: auto;
+	display: flex;
+	align-items: center;
+	background: #ffffff;
+	padding: 12px 16px;
+	border-radius: 18px;
+	box-shadow: 0 8px 20px rgba(33,33,33,0.08);
+	min-width: 220px;
+	max-width: 70%;
+}
+
+.biome-card-left {
+	width: 44px;
+	height: 44px;
+	border-radius: 12px;
+	background: linear-gradient(180deg,#f0faf3,#e6f6ea);
+	display:flex;align-items:center;justify-content:center;margin-right:12px;
+}
+.biome-leaf{color:#2b8a3e;font-size:22px}
+.biome-title{font-weight:700;color:#0f5132}
+.biome-sub{font-size:12px;color:#51625a}
+
+.biome-legend{pointer-events:auto;background:#fff;padding:10px;border-radius:12px;box-shadow:0 6px 18px rgba(33,33,33,0.06);align-self:start}
+.legend-item{display:flex;align-items:center;gap:8px;font-size:13px;color:#334}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.dot.urgent{background:#ff9f1c}
+.dot.medium{background:#ffb74d}
+.dot.low{background:#2b8a3e}
+
+/* Map grid subtle background: use repeating linear gradients as overlay */
+#map::before{
+	content:"";
+	position:absolute;inset:0;pointer-events:none;z-index:0;
+	background-image: linear-gradient(rgba(0,0,0,0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,0.02) 1px, transparent 1px);
+	background-size: 120px 120px, 120px 120px;
+}
+
+/* small badge for weight (we'll use Leaflet divIcon for markers) */
+.weight-badge{background:#fff;padding:6px 8px;border-radius:16px;box-shadow:0 6px 12px rgba(0,0,0,0.12);font-weight:600}

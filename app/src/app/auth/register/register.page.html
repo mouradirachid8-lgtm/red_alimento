@@ -1,0 +1,127 @@
+<ion-content [fullscreen]="true" class="register-content">
+  <div class="register-container">
+
+    <!-- Header con logo + cerrar -->
+    <header class="register-header">
+      <span class="brand-small">RedAlimento</span>
+      <a routerLink="/auth/login" class="close-btn" aria-label="Close">
+        <ion-icon name="close-outline" aria-hidden="true"></ion-icon>
+      </a>
+    </header>
+
+    <!-- Título y subtítulo -->
+    <section class="intro">
+      <h1 class="title">Join the<br>Symbiosis</h1>
+      <p class="subtitle">
+        Choose your role in the network and start nurturing the local food cycle.
+      </p>
+    </section>
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="register-form">
+
+      <!-- Selección de rol -->
+      <section class="role-section">
+        <div
+          *ngFor="let option of roleOptions"
+          class="role-card"
+          [class.selected]="isRoleSelected(option.value)"
+          (click)="selectRole(option.value)">
+
+          <div class="role-icon">
+            <ion-icon [name]="option.icon" aria-hidden="true"></ion-icon>
+          </div>
+
+          <div class="role-text">
+            <div class="role-title">{{ option.title }}</div>
+            <div class="role-subtitle">{{ option.subtitle }}</div>
+          </div>
+
+          <div class="role-check" *ngIf="isRoleSelected(option.value)">
+            <ion-icon name="checkmark-circle" aria-hidden="true"></ion-icon>
+          </div>
+        </div>
+      </section>
+
+      <!-- Detalles -->
+      <section class="details-section">
+        <h2 class="details-title">Germination Details</h2>
+
+        <div class="field">
+          <label class="field-label">NAME</label>
+          <ion-input
+            type="text"
+            autocomplete="name"
+            placeholder="Your entity or name"
+            formControlName="name"
+            class="custom-input">
+          </ion-input>
+        </div>
+
+        <div class="field">
+          <label class="field-label">LOCATION</label>
+          <ion-input
+            type="text"
+            placeholder="City or Neighborhood"
+            formControlName="location"
+            class="custom-input">
+          </ion-input>
+        </div>
+
+        <div class="field">
+          <label class="field-label">BIO-IDENTIFIER</label>
+          <ion-input
+            type="email"
+            inputmode="email"
+            autocomplete="email"
+            placeholder="email@ecosystem.com"
+            formControlName="email"
+            class="custom-input">
+          </ion-input>
+        </div>
+
+        <div class="field">
+          <label class="field-label">SECRET SPORE (PASSWORD)</label>
+          <ion-input
+            type="password"
+            autocomplete="new-password"
+            placeholder="Min. 6 characters"
+            formControlName="password"
+            class="custom-input">
+          </ion-input>
+        </div>
+      </section>
+
+      <!-- Términos -->
+      <p class="terms">
+        By germinating, you agree to our
+        <a href="#" class="terms-link">Symbiosis Terms</a>
+        and acknowledge our
+        <a href="#" class="terms-link">Data Nutrients Policy</a>.
+      </p>
+
+      <!-- Error -->
+      <ion-text color="danger" *ngIf="errorMessage" class="error-message">
+        <p>{{ errorMessage }}</p>
+      </ion-text>
+
+      <!-- Botón principal -->
+      <ion-button
+        expand="block"
+        type="submit"
+        class="germinate-button"
+        [disabled]="loading">
+        <span *ngIf="!loading">Complete Germination</span>
+        <span *ngIf="loading">Germinating...</span>
+        <ion-icon name="arrow-forward-outline" slot="end" aria-hidden="true"></ion-icon>
+      </ion-button>
+
+      <!-- Enlace inferior -->
+      <p class="signin-prompt">
+        Already part of the network?
+        <a routerLink="/auth/login" class="link-signin">Sign in</a>
+      </p>
+
+    </form>
+
+  </div>
+</ion-content>

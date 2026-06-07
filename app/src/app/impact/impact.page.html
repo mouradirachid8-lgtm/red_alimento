@@ -1,13 +1,29 @@
 <ion-header [translucent]="true">
   <ion-toolbar>
-    <ion-title>impact</ion-title>
+    <ion-title>Impact</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">impact</ion-title>
-    </ion-toolbar>
-  </ion-header>
+<ion-content [fullscreen]="true" class="impact-content">
+  <div class="impact-container">
+
+    <!-- Placeholder: aquí irá el dashboard de la feature 7 -->
+    <div class="placeholder">
+      <ion-icon name="stats-chart-outline" aria-hidden="true"></ion-icon>
+      <p>Tu Impact Dashboard aparecerá aquí.</p>
+    </div>
+
+    <!-- Botón cerrar sesión -->
+    <ion-button
+      expand="block"
+      fill="outline"
+      class="logout-button"
+      [disabled]="loading"
+      (click)="confirmLogout()">
+      <ion-icon name="log-out-outline" slot="start" aria-hidden="true"></ion-icon>
+      <span *ngIf="!loading">Cerrar sesión</span>
+      <span *ngIf="loading">Cerrando...</span>
+    </ion-button>
+
+  </div>
 </ion-content>

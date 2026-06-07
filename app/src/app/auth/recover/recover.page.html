@@ -1,0 +1,60 @@
+<ion-content [fullscreen]="true" class="recover-content">
+  <div class="recover-container">
+
+    <header class="recover-header">
+      <a routerLink="/auth/login" class="back-btn" aria-label="Back">
+        <ion-icon name="arrow-back-outline" aria-hidden="true"></ion-icon>
+      </a>
+      <span class="brand-small">RedAlimento</span>
+      <span class="header-spacer"></span>
+    </header>
+
+    <section class="intro">
+      <h1 class="title">Restore<br>your link</h1>
+      <p class="subtitle">
+        Introduce tu bio-identificador y te enviaremos un enlace para reactivar
+        tu conexión con la red.
+      </p>
+    </section>
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="recover-form">
+
+      <div class="field">
+        <label class="field-label">BIO-IDENTIFIER (EMAIL)</label>
+        <ion-input
+          type="email"
+          inputmode="email"
+          autocomplete="email"
+          placeholder="root@mycelium.org"
+          formControlName="email"
+          class="custom-input">
+          <ion-icon name="mail-outline" slot="end" aria-hidden="true"></ion-icon>
+        </ion-input>
+      </div>
+
+      <ion-text color="success" *ngIf="successMessage" class="success-message">
+        <p>{{ successMessage }}</p>
+      </ion-text>
+
+      <ion-text color="danger" *ngIf="errorMessage" class="error-message">
+        <p>{{ errorMessage }}</p>
+      </ion-text>
+
+      <ion-button
+        expand="block"
+        type="submit"
+        class="send-button"
+        [disabled]="loading">
+        <ion-icon name="paper-plane-outline" slot="start" aria-hidden="true"></ion-icon>
+        <span *ngIf="!loading">Send recovery link</span>
+        <span *ngIf="loading">Sending...</span>
+      </ion-button>
+
+      <p class="back-link">
+        <a routerLink="/auth/login" class="link-signin">← Volver al login</a>
+      </p>
+
+    </form>
+
+  </div>
+</ion-content>

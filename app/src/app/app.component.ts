@@ -1,4 +1,6 @@
 import { Component } from '@angular/core';
+import { Observable } from 'rxjs';
+import { AuthService } from './core/services/auth';
 
 @Component({
   selector: 'app-root',
@@ -7,5 +9,10 @@ import { Component } from '@angular/core';
   standalone: false,
 })
 export class AppComponent {
-  constructor() {}
+  /** Mientras `ready$` no emita true, mostramos el splash. */
+  readonly ready$: Observable<boolean>;
+
+  constructor(private authService: AuthService) {
+    this.ready$ = this.authService.ready$;
+  }
 }

@@ -1,0 +1,82 @@
+<ion-content [fullscreen]="true" class="login-content">
+  <div class="login-container">
+
+    <!-- Hero: cuadrado verde con logo + badge "ACTIVE NETWORK" -->
+    <div class="hero">
+      <div class="hero-square">
+        <img src="assets/logo-hero.png" alt="RedAlimento" class="hero-logo" />
+        <div class="active-badge">
+          <span class="active-dot"></span>
+          <span class="active-text">ACTIVE NETWORK</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Logo + tagline -->
+    <div class="brand">
+      <h1 class="brand-name">RedAlimento</h1>
+      <p class="brand-tagline">Nurturing the food rescue ecosystem</p>
+    </div>
+
+    <!-- Formulario -->
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="login-form">
+
+      <div class="field">
+        <label class="field-label">BIO-IDENTIFIER (EMAIL)</label>
+        <ion-input
+          type="email"
+          inputmode="email"
+          autocomplete="email"
+          placeholder="root@mycelium.org"
+          formControlName="email"
+          class="custom-input">
+          <ion-icon name="mail-outline" slot="end" aria-hidden="true"></ion-icon>
+        </ion-input>
+      </div>
+
+      <div class="field">
+        <label class="field-label">SECRET SPORE (PASSWORD)</label>
+        <ion-input
+          type="password"
+          autocomplete="current-password"
+          placeholder="•••••••••"
+          formControlName="password"
+          class="custom-input">
+          <ion-icon name="lock-closed-outline" slot="end" aria-hidden="true"></ion-icon>
+        </ion-input>
+      </div>
+
+      <!-- Mensaje de error de login -->
+      <ion-text color="danger" *ngIf="errorMessage" class="error-message">
+        <p>{{ errorMessage }}</p>
+      </ion-text>
+
+      <!-- Botón principal -->
+      <ion-button
+        expand="block"
+        type="submit"
+        class="enter-button"
+        [disabled]="loading">
+        <ion-icon name="checkmark-circle-outline" slot="start" aria-hidden="true"></ion-icon>
+        <span *ngIf="!loading">Enter the Network</span>
+        <span *ngIf="loading">Connecting...</span>
+      </ion-button>
+    </form>
+
+    <!-- Enlaces secundarios -->
+    <div class="footer-links">
+      <p class="forgotten">
+        Forgotten identity?
+        <a routerLink="/auth/recover" class="link-restore">Restore link</a>
+      </p>
+
+      <div class="divider"></div>
+
+      <p class="signup-prompt">
+        New to the network?
+        <a routerLink="/auth/register" class="link-germinate">Germinate (Sign Up)</a>
+      </p>
+    </div>
+
+  </div>
+</ion-content>
