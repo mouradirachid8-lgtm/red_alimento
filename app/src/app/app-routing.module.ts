@@ -16,6 +16,10 @@ const routes: Routes = [
         loadChildren: () => import('./auth/register/register.module').then(m => m.RegisterPageModule)
       },
       {
+        path: 'recover',
+        loadChildren: () => import('./auth/recover/recover.module').then(m => m.RecoverPageModule)
+      },
+      {
         path: '',
         redirectTo: 'login',
         pathMatch: 'full'

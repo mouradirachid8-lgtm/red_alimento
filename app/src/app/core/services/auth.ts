@@ -117,4 +117,18 @@ export class AuthService {
   isAuthenticatedSync(): boolean {
     return !!this._session$.value;
   }
+  /**
+ * Envía un email con un enlace para restablecer la contraseña.
+ */
+sendPasswordRecovery(email: string): Observable<void> {
+  const request = this.supabase.client.auth.resetPasswordForEmail(email, {
+    redirectTo: `${window.location.origin}/auth/reset`,
+  });
+
+  return from(request).pipe(
+    map(({ error }) => {
+      if (error) throw error;
+    })
+  );
+}
 }

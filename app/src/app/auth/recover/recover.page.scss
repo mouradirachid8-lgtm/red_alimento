@@ -1,0 +1,142 @@
+.recover-content {
+  --background: var(--ra-cream-50);
+}
+
+.recover-container {
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 20px 24px 48px;
+}
+
+.recover-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 32px;
+}
+
+.back-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  color: var(--ra-gray-900);
+  text-decoration: none;
+
+  ion-icon {
+    font-size: 22px;
+  }
+}
+
+.brand-small {
+  font-family: var(--ra-font-display);
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--ra-green-800);
+  letter-spacing: -0.02em;
+}
+
+.header-spacer {
+  width: 36px;
+}
+
+.intro {
+  margin-bottom: 32px;
+}
+
+.title {
+  font-family: var(--ra-font-display);
+  font-size: 36px;
+  font-weight: 800;
+  color: var(--ra-green-800);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  margin: 0 0 14px;
+}
+
+.subtitle {
+  font-family: var(--ra-font-body);
+  font-size: 15px;
+  color: var(--ra-gray-600);
+  line-height: 1.5;
+  margin: 0;
+}
+
+.recover-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.field-label {
+  font-family: var(--ra-font-body);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--ra-gray-900);
+}
+
+.custom-input {
+  --background: var(--ra-gray-100);
+  --border-radius: var(--ra-radius-pill);
+  --padding-start: 20px;
+  --padding-end: 20px;
+  --padding-top: 14px;
+  --padding-bottom: 14px;
+  --placeholder-color: var(--ra-gray-300);
+  --placeholder-opacity: 1;
+  --color: var(--ra-gray-900);
+
+  border-radius: var(--ra-radius-pill);
+  font-size: 14px;
+
+  ion-icon {
+    color: var(--ra-gray-300);
+    font-size: 18px;
+  }
+}
+
+.success-message,
+.error-message {
+  p {
+    margin: 0;
+    font-size: 13px;
+    padding-left: 8px;
+  }
+}
+
+.send-button {
+  --background: var(--ra-green-800);
+  --background-activated: var(--ra-green-900);
+  --color: #fff;
+  --border-radius: var(--ra-radius-pill);
+  --padding-top: 18px;
+  --padding-bottom: 18px;
+  --box-shadow: var(--ra-shadow-card);
+
+  font-family: var(--ra-font-body);
+  font-weight: 600;
+  font-size: 15px;
+  text-transform: none;
+  margin-top: 12px;
+}
+
+.back-link {
+  text-align: center;
+  margin: 16px 0 0;
+}
+
+.link-signin {
+  font-family: var(--ra-font-body);
+  font-size: 14px;
+  color: var(--ra-green-800);
+  font-weight: 600;
+  text-decoration: none;
+}
