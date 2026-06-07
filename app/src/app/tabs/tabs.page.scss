@@ -1,1 +1,86 @@
+:host {
+  --brand-green: #2f6b2f;
+  --light-green: #e7eee2;
+  --app-bg: #f5f2eb;
+  --text-main: #2d2a27;
+  --text-soft: #6f6a64;
+}
 
+ion-tabs {
+  background: var(--app-bg);
+}
+
+ion-tab-bar {
+  --background: #ffffff;
+  --border: none;
+
+  width: 100%;
+  max-width: 390px;
+  height: 74px;
+  margin: 0 auto;
+  padding: 6px 18px 10px;
+
+  border-top: 1px solid #e6dfd6;
+  box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.04);
+}
+
+ion-tab-button {
+  --color: var(--text-soft);
+  --color-selected: var(--brand-green);
+  --background-focused: transparent;
+  --ripple-color: transparent;
+
+  background: transparent;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+ion-tab-button ion-icon {
+  font-size: 23px;
+  margin-bottom: 3px;
+}
+
+ion-tab-button ion-label {
+  font-size: 12px;
+  margin-top: 2px;
+}
+
+ion-tab-button.tab-selected {
+  color: var(--brand-green);
+}
+
+.create-tab {
+  position: relative;
+}
+
+.create-tab ion-icon {
+  display: none;
+}
+
+.create-icon {
+  width: 54px;
+  height: 34px;
+  border-radius: 999px;
+  background: var(--light-green);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  margin-bottom: 2px;
+}
+
+.create-icon ion-icon {
+  display: block;
+  font-size: 34px;
+  color: #151515;
+  margin: 0;
+}
+
+.create-tab.tab-selected .create-icon {
+  background: var(--light-green);
+}
+
+.create-tab.tab-selected ion-label {
+  color: var(--brand-green);
+}
