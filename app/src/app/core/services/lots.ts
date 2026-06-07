@@ -45,4 +45,15 @@ export class LotsService {
 
     return data as Lot;
   }
+
+  // Obtener lotes disponibles
+  async getAvailableLots(): Promise<Lot[]> {
+    const { data, error } = await this.supabase.client
+      .from('lots')
+      .select('*')
+      .eq('status', 'available');
+
+    if (error) throw error;
+    return (data || []) as Lot[];
+  }
 }

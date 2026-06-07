@@ -10,4 +10,32 @@
       <ion-title size="large">biome</ion-title>
     </ion-toolbar>
   </ion-header>
+  <div class="biome-top">
+    <div class="biome-card">
+      <div class="biome-card-left">
+        <ion-icon name="leaf" class="biome-leaf"></ion-icon>
+      </div>
+      <div class="biome-card-body">
+        <div class="biome-title">El Bioma</div>
+        <div class="biome-sub">Red Mycelial Activa</div>
+        <div style="margin-top:8px">
+          <ion-button size="small" fill="outline" (click)="promptForCoords()">Introducir ubicación</ion-button>
+        </div>
+      </div>
+    </div>
+
+    <div class="biome-legend">
+      <div class="legend-item"><span class="dot urgent"></span> Urgente</div>
+      <div class="legend-item"><span class="dot medium"></span> Medio</div>
+      <div class="legend-item"><span class="dot low"></span> Tranquilo</div>
+    </div>
+  </div>
+
+  <div id="map"></div>
+
+  <ion-fab vertical="bottom" horizontal="end" slot="fixed">
+    <ion-fab-button (click)="recenter()">
+      <ion-icon name="locate"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
 </ion-content>

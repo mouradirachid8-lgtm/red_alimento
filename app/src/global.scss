@@ -40,3 +40,6 @@ h1, h2, h3, .ra-display {
   color: var(--ra-green-800);
   letter-spacing: -0.01em;
 }
+
+/* Leaflet styles (map library) */
+@import "~leaflet/dist/leaflet.css";

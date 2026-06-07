@@ -65,7 +65,9 @@ export class CreatePage implements OnInit {
     this.errorMessage = '';
 
     if (!this.isFormValid()) {
-      this.errorMessage = 'Rellena los campos obligatorios correctamente.';
+      if (!this.errorMessage) {
+        this.errorMessage = 'Rellena los campos obligatorios correctamente.';
+      }
       return;
     }
 
@@ -93,14 +95,19 @@ export class CreatePage implements OnInit {
 
   // Comprueba que los campos obligatorios tengan contenido válido.
   private isFormValid(): boolean {
+    const addressRegex = /^[^,]+,\s*[^,]+,\s*\d{5},\s*[^,]+$/;
+    if (!addressRegex.test(this.address.trim())) {
+      this.errorMessage = 'El formato de la dirección debe ser: Calle, Número, Código Postal, Localidad (ej: Av. Salamanca, 1, 03005, Alicante)';
+      return false;
+    }
+
     return (
       this.name.trim().length > 0 &&
       this.weightKg !== null &&
       this.weightKg > 0 &&
       this.category.trim().length > 0 &&
       this.expirationMinutes !== null &&
-      this.expirationMinutes > 0 &&
-      this.address.trim().length > 0
+      this.expirationMinutes > 0
     );
   }
 

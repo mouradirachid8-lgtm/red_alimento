@@ -67,7 +67,41 @@ export class AuthService {
     return from(request).pipe(
       map(({ data, error }) => {
         if (error) throw error;
-        return data.user;
+        const user = data.user;
+
+        const tryUpsertProfile = async () => {
+          if (!user) return;
+          const profile = {
+            id: user.id,
+            email: payload.email,
+            name: payload.name || '',
+            role: payload.role || 'pollinator',
+            location: payload.location || '',
+          };
+          try {
+            const { error: upsertError } = await this.supabase.client
+              .from('profiles')
+              .upsert(profile, { onConflict: 'id' });
+            if (upsertError) console.warn('profiles upsert failed', upsertError);
+          } catch (e) {
+            console.warn('profiles upsert exception', e);
+          }
+        };
+
+        // If signup returned a session (authed immediately), upsert now.
+        if ((data as any).session && (data as any).session.user) {
+          void tryUpsertProfile();
+        } else {
+          // Otherwise the user may need to confirm email; listen once for auth state change
+          const sub = this.supabase.client.auth.onAuthStateChange((event, session) => {
+            if (session && session.user && user && session.user.id === user.id) {
+              void tryUpsertProfile();
+              try { sub.data?.subscription.unsubscribe(); } catch {}
+            }
+          });
+        }
+
+        return user;
       })
     );
   }
