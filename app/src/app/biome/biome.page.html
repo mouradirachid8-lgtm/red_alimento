@@ -33,6 +33,57 @@
 
   <div id="map"></div>
 
+  <!-- Lot preview card (bottom sheet) -->
+  <div class="lot-preview-backdrop" [class.visible]="selectedLot" (click)="closePreview()"></div>
+  <div class="lot-preview-card" [class.visible]="selectedLot" *ngIf="selectedLot">
+
+    <!-- Drag handle -->
+    <div class="preview-handle-bar"></div>
+
+    <!-- Close button -->
+    <button class="preview-close" (click)="closePreview()">✕</button>
+
+    <!-- Top row: thumbnail + title + desc -->
+    <div class="preview-top">
+      <img [src]="selectedLotImage" class="preview-thumb" alt="Imagen del lote" />
+      <div class="preview-title-block">
+        <div class="preview-name">{{ selectedLot.name }}</div>
+        <div class="preview-desc">{{ selectedLot.description || 'Alimento disponible para reclamar.' }}</div>
+      </div>
+    </div>
+
+    <!-- Stats row -->
+    <div class="preview-stats">
+      <div class="preview-stat">
+        <ion-icon name="location-outline" class="ps-icon dist"></ion-icon>
+        <span class="ps-value">{{ selectedLotDistance }}</span>
+        <span class="ps-label">Distancia</span>
+      </div>
+      <div class="preview-stat">
+        <ion-icon name="cube-outline" class="ps-icon weight"></ion-icon>
+        <span class="ps-value">{{ selectedLot.weight_kg }}kg</span>
+        <span class="ps-label">Peso</span>
+      </div>
+      <div class="preview-stat expiry-stat">
+        <ion-icon name="time-outline" class="ps-icon time"></ion-icon>
+        <span class="ps-value expiry-val">{{ selectedLotExpiry }}</span>
+        <span class="ps-label">Expira</span>
+      </div>
+    </div>
+
+    <!-- Category tags -->
+    <div class="preview-tags">
+      <span *ngIf="selectedLot.status === 'claimed'" class="preview-tag active-order-tag">• Pedido Activo</span>
+      <span class="preview-tag">{{ selectedLot.category | titlecase }}</span>
+    </div>
+
+    <!-- CTA button -->
+    <button class="preview-cta" (click)="goToDetail()">
+      {{ selectedLot.status === 'claimed' ? 'Ver Detalles' : 'Ver Detalles y Reclamar' }}
+      <ion-icon name="chevron-forward-outline" class="cta-chevron"></ion-icon>
+    </button>
+  </div>
+
   <ion-fab vertical="bottom" horizontal="end" slot="fixed">
     <ion-fab-button (click)="recenter()">
       <ion-icon name="locate"></ion-icon>

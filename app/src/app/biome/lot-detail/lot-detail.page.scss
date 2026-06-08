@@ -1,0 +1,428 @@
+:host {
+  display: block;
+  height: 100%;
+  background: #f5f5f0;
+}
+
+ion-content {
+  --background: #f5f5f0;
+}
+
+/* ── Loading & Error ── */
+.loading-container,
+.error-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  gap: 16px;
+  color: #666;
+}
+
+.error-icon {
+  font-size: 48px;
+  color: #e55;
+}
+
+/* ── Page wrapper ── */
+.detail-page {
+  padding-bottom: 16px;
+}
+
+/* ── Sticky header ── */
+.detail-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px 10px;
+  background: #ffffff;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.back-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: none;
+  background: #f0f0eb;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 18px;
+  color: #333;
+  flex-shrink: 0;
+}
+
+.header-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.header-business {
+  font-size: 15px;
+  font-weight: 700;
+  color: #1a1a1a;
+  line-height: 1.2;
+}
+
+.header-sub {
+  font-size: 12px;
+  color: #777;
+}
+
+/* ── Hero image ── */
+.hero-image-wrap {
+  position: relative;
+  width: 100%;
+  height: 220px;
+  overflow: hidden;
+}
+
+.hero-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.urgency-badge {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.urgency-badge.urgent {
+  background: #e67e22;
+}
+
+.urgency-badge.medium {
+  background: #f39c12;
+}
+
+.claimed-overlay-badge {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  padding: 5px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  background: #2b8a3e;
+}
+
+/* ── Section ── */
+.section {
+  padding: 16px 20px 0;
+}
+
+.lot-name {
+  font-size: 22px;
+  font-weight: 800;
+  color: #1a1a1a;
+  margin: 0 0 6px;
+}
+
+.lot-desc {
+  font-size: 14px;
+  color: #555;
+  line-height: 1.55;
+  margin: 0;
+}
+
+/* ── Stats row ── */
+.stats-row {
+  display: flex;
+  gap: 12px;
+  padding: 16px 20px 0;
+}
+
+.stat-chip {
+  flex: 1;
+  background: #fff;
+  border-radius: 16px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.stat-icon {
+  font-size: 20px;
+}
+
+.weight-icon {
+  color: #2b8a3e;
+}
+
+.dist-icon {
+  color: #2b8a3e;
+}
+
+.stat-value {
+  font-size: 18px;
+  font-weight: 800;
+  color: #1a1a1a;
+}
+
+.stat-label {
+  font-size: 12px;
+  color: #888;
+}
+
+/* ── Expiry card ── */
+.expiry-card {
+  margin: 14px 20px 0;
+  background: #fff8ee;
+  border: 1.5px solid #f5c94e;
+  border-radius: 16px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.expiry-icon {
+  font-size: 24px;
+  color: #e67e22;
+  flex-shrink: 0;
+}
+
+.expiry-label {
+  font-size: 13px;
+  color: #6b4f0d;
+  font-weight: 500;
+}
+
+.expiry-value {
+  font-size: 17px;
+  font-weight: 800;
+  color: #e67e22;
+}
+
+/* ── Tags ── */
+.section-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 8px;
+}
+
+.tags-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tag {
+  background: #eaf5eb;
+  color: #1a5c2a;
+  border-radius: 20px;
+  padding: 5px 14px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* ── Location card ── */
+.location-card {
+  margin: 14px 20px 0;
+  background: #fff;
+  border-radius: 16px;
+  padding: 14px 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.location-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.location-pin {
+  color: #2b8a3e;
+  font-size: 18px;
+}
+
+.location-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #333;
+}
+
+.location-address {
+  font-size: 14px;
+  color: #333;
+  font-weight: 500;
+}
+
+.location-blur {
+  font-size: 14px;
+  color: #bbb;
+  letter-spacing: 2px;
+  font-weight: 500;
+}
+
+.location-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  margin-top: 8px;
+  font-size: 12px;
+  color: #b07a00;
+  line-height: 1.4;
+}
+
+.location-hint ion-icon {
+  font-size: 14px;
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: #e67e22;
+}
+
+/* ── Bottom action ── */
+.bottom-action {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 200;
+  padding: 14px 20px 28px;
+  background: #ffffff;
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.08);
+}
+
+/* ── Slider ── */
+.slider-container {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.slider-container.claiming .slider-track {
+  opacity: 0.7;
+}
+
+.slider-track {
+  position: relative;
+  height: 60px;
+  background: #2b8a3e;
+  border-radius: 30px;
+  overflow: hidden;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.slider-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 30px;
+  transition: width 0.05s linear;
+  pointer-events: none;
+}
+
+.slider-thumb {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  width: 44px;
+  height: 44px;
+  background: #ffffff;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  color: #2b8a3e;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
+  z-index: 2;
+  transition: left 0.05s linear;
+}
+
+.slider-track.cancel-track {
+  background: #f57c00;
+}
+
+.slider-thumb.cancel-thumb {
+  color: #f57c00;
+}
+
+.slider-label {
+  position: absolute;
+  left: 0;
+  right: 0;
+  text-align: center;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.slider-hint {
+  font-size: 11px;
+  color: #999;
+  text-align: center;
+  line-height: 1.4;
+}
+
+/* ── Claimed success state ── */
+.claimed-success {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: #1f7a32;
+  border-radius: 20px;
+  padding: 18px 20px;
+}
+
+.claimed-check {
+  font-size: 36px;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.claimed-title {
+  font-size: 18px;
+  font-weight: 800;
+  color: #fff;
+}
+
+.claimed-sub {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+/* ── Already claimed by someone else ── */
+.already-claimed {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: #f0f0f0;
+  border-radius: 20px;
+  padding: 18px 20px;
+  color: #888;
+  font-size: 14px;
+  font-weight: 500;
+}

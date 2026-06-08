@@ -16,6 +16,17 @@ export interface Lot {
   created_at: string;
 }
 
+export interface Claim {
+  id: string;
+  lot_id: string;
+  pollinator_id: string | null;
+  receptor_id: string | null;
+  claimed_at: string;
+  delivered_at: string | null;
+  cancelled_at: string | null;
+  cancel_reason: string | null;
+}
+
 export interface CreateLotPayload {
   name: string;
   description: string;

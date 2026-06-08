@@ -1,0 +1,129 @@
+<ion-content [fullscreen]="true">
+  <!-- Loading state -->
+  <div *ngIf="isLoading" class="loading-container">
+    <ion-spinner name="crescent" color="success"></ion-spinner>
+  </div>
+
+  <!-- Error state -->
+  <div *ngIf="!isLoading && error" class="error-container">
+    <ion-icon name="alert-circle-outline" class="error-icon"></ion-icon>
+    <p>{{ error }}</p>
+    <ion-button fill="clear" color="success" (click)="goBack()">Volver al mapa</ion-button>
+  </div>
+
+  <!-- Content -->
+  <div *ngIf="!isLoading && !error && lot" class="detail-page">
+
+    <!-- Header sticky -->
+    <div class="detail-header">
+      <button class="back-btn" (click)="goBack()">
+        <ion-icon name="arrow-back"></ion-icon>
+      </button>
+      <div class="header-text">
+        <div class="header-business">{{ donorName }}</div>
+        <div class="header-sub">Detalles del Lote</div>
+      </div>
+    </div>
+
+    <!-- Hero image -->
+    <div class="hero-image-wrap">
+      <img [src]="categoryImage" class="hero-image" alt="Imagen del lote" />
+      <div *ngIf="lot.urgency === 'high'" class="urgency-badge urgent">¡Urgente!</div>
+      <div *ngIf="lot.urgency === 'medium'" class="urgency-badge medium">Medio</div>
+      <div *ngIf="claimed" class="claimed-overlay-badge">Reclamado</div>
+    </div>
+
+    <!-- Lot name + description -->
+    <div class="section">
+      <h1 class="lot-name">{{ lot.name }}</h1>
+      <p class="lot-desc">{{ lot.description || 'Sin descripción disponible.' }}</p>
+    </div>
+
+    <!-- Stats chips -->
+    <div class="stats-row">
+      <div class="stat-chip">
+        <ion-icon name="cube-outline" class="stat-icon weight-icon"></ion-icon>
+        <span class="stat-value">{{ lot.weight_kg }}kg</span>
+        <span class="stat-label">Peso Total</span>
+      </div>
+      <div class="stat-chip">
+        <ion-icon name="location-outline" class="stat-icon dist-icon"></ion-icon>
+        <span class="stat-value">{{ distanceLabel }}</span>
+        <span class="stat-label">Distancia</span>
+      </div>
+    </div>
+
+    <!-- Expiry card -->
+    <div class="expiry-card">
+      <ion-icon name="time-outline" class="expiry-icon"></ion-icon>
+      <div>
+        <div class="expiry-label">Tiempo hasta caducidad</div>
+        <div class="expiry-value">{{ expiryLabel }}</div>
+      </div>
+    </div>
+
+    <!-- Categories -->
+    <div class="section">
+      <div class="section-title">Categorías</div>
+      <div class="tags-row">
+        <span class="tag">{{ lot.category | titlecase }}</span>
+      </div>
+    </div>
+
+    <!-- Location -->
+    <div class="location-card">
+      <div class="location-header">
+        <ion-icon name="location-outline" class="location-pin"></ion-icon>
+        <span class="location-title">Ubicación</span>
+      </div>
+      <div *ngIf="claimed" class="location-address">{{ lot.address }}</div>
+      <div *ngIf="!claimed" class="location-blur">{{ lot.address | slice:0:6 }}···············</div>
+      <div *ngIf="!claimed" class="location-hint">
+        <ion-icon name="information-circle-outline"></ion-icon>
+        La ubicación exacta se revelará después de reclamar el lote
+      </div>
+    </div>
+
+    <!-- Bottom spacer for the floating slider -->
+    <div style="height: 120px;"></div>
+  </div>
+
+  <!-- Floating bottom action area -->
+  <div *ngIf="!isLoading && !error && lot" class="bottom-action">
+
+    <!-- Already claimed by current user: slider to cancel (visual-only) -->
+    <div *ngIf="claimed" class="slider-container" [class.claiming]="isClaiming">
+      <div class="slider-track cancel-track" #sliderTrack (touchstart)="onSliderTouchStart($event)"
+        (touchmove)="onSliderTouchMove($event)" (touchend)="onSliderTouchEnd($event)"
+        (mousedown)="onSliderMouseDown($event)">
+        <div class="slider-fill" [style.width.px]="sliderFill"></div>
+        <div class="slider-thumb cancel-thumb" [style.left.px]="sliderPos" #sliderThumb>
+          <ion-icon name="chevron-forward-outline"></ion-icon>
+        </div>
+        <span class="slider-label">Desliza para cancelar →</span>
+      </div>
+      <div class="slider-hint">Desliza el botón completamente para confirmar la cancelación del pedido</div>
+    </div>
+
+    <!-- Slider to claim -->
+    <div *ngIf="!claimed && lot.status === 'available'" class="slider-container" [class.claiming]="isClaiming">
+      <div class="slider-track" #sliderTrack (touchstart)="onSliderTouchStart($event)"
+        (touchmove)="onSliderTouchMove($event)" (touchend)="onSliderTouchEnd($event)"
+        (mousedown)="onSliderMouseDown($event)">
+        <div class="slider-fill" [style.width.px]="sliderFill"></div>
+        <div class="slider-thumb" [style.left.px]="sliderPos" #sliderThumb>
+          <ion-icon name="chevron-forward-outline"></ion-icon>
+        </div>
+        <span class="slider-label">Desliza para reclamar →</span>
+      </div>
+      <div class="slider-hint">Desliza el botón completamente para confirmar y evitar reclamaciones accidentales</div>
+    </div>
+
+    <!-- Already claimed by someone else -->
+    <div *ngIf="!claimed && lot.status !== 'available'" class="already-claimed">
+      <ion-icon name="lock-closed-outline"></ion-icon>
+      Este lote ya ha sido reclamado
+    </div>
+  </div>
+
+</ion-content>
