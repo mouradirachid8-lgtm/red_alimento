@@ -6,7 +6,7 @@
       <ion-label>Biome</ion-label>
     </ion-tab-button>
 
-    <ion-tab-button tab="handshake" href="/tabs/handshake">
+    <ion-tab-button *ngIf="!isDonor" tab="handshake" href="/tabs/handshake">
       <ion-icon name="scan-outline"></ion-icon>
       <ion-label>Handshake</ion-label>
     </ion-tab-button>

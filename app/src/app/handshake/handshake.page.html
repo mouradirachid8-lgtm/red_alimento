@@ -1,13 +1,236 @@
 <ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title>handshake</ion-title>
+  <ion-toolbar class="custom-toolbar">
+    <ion-title>QR Handshake</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
+<ion-content [fullscreen]="true" class="handshake-content">
+  <!-- Cabecera condensada para iOS -->
   <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">handshake</ion-title>
+    <ion-toolbar class="custom-toolbar">
+      <ion-title size="large">QR Handshake</ion-title>
     </ion-toolbar>
   </ion-header>
+
+  <!-- PANTALLA DE ÉXITO PREMIUM (Waggle Dance Success) -->
+  <div class="success-screen" *ngIf="successData">
+    <div class="success-card animate__animated animate__zoomIn">
+      <div class="success-icon-container">
+        <div class="glow-ring"></div>
+        <ion-icon name="checkmark-circle" class="success-check-icon"></ion-icon>
+      </div>
+      
+      <h1 class="success-title">¡Entrega Confirmada!</h1>
+      <p class="success-subtitle">Has completado el ciclo de intercambio seguro del lote:</p>
+      
+      <div class="lot-badge">
+        <ion-icon name="gift-outline"></ion-icon>
+        <span>{{ successData.lotName }}</span>
+      </div>
+
+      <div class="impact-stats">
+        <div class="stat-box">
+          <span class="stat-value">+{{ successData.weight }} kg</span>
+          <span class="stat-label">Comida Salvada</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-value">+{{ (successData.weight * 3).toFixed(1) }} kg</span>
+          <span class="stat-label">CO₂ Evitado</span>
+        </div>
+      </div>
+
+      <p class="congratulations-text">
+        🎉 ¡Gran trabajo, polinizador! Tu impacto ha sido registrado y sumado en la red micelial del barrio.
+      </p>
+
+      <ion-button expand="block" class="primary-btn mt-4" (click)="resetSuccessState()">
+        Entendido
+      </ion-button>
+    </div>
+  </div>
+
+  <div class="main-container" *ngIf="!successData">
+    <!-- CARGANDO -->
+    <div class="loader-container" *ngIf="loading">
+      <ion-spinner name="crescent" color="primary"></ion-spinner>
+      <p>Procesando operación segura...</p>
+    </div>
+
+    <!-- MENSAJES DE ERROR -->
+    <div class="error-toast animate__animated animate__fadeInDown" *ngIf="errorMessage">
+      <ion-icon name="warning-outline"></ion-icon>
+      <div class="error-text">
+        <strong>Error de Validación</strong>
+        <p>{{ errorMessage }}</p>
+      </div>
+      <ion-button fill="clear" color="dark" (click)="errorMessage = null">
+        <ion-icon name="close" slot="icon-only"></ion-icon>
+      </ion-button>
+    </div>
+
+    <div *ngIf="!loading && profile">
+      
+      <!-- ==============================================
+           ROL: DONANTE (VISTA EXPLICATIVA)
+           ============================================== -->
+      <div *ngIf="profile.role === 'donor'" class="role-container animate__animated animate__fadeIn">
+        <div class="premium-card info-card">
+          <div class="card-icon-header warning">
+            <ion-icon name="lock-closed-outline"></ion-icon>
+          </div>
+          <div class="card-header">
+            <h2 class="card-title">Sección de Intercambio Seguro</h2>
+          </div>
+          <div class="content-body">
+            <p class="description">
+              El flujo de **QR Handshake** es un método exclusivo para verificar la entrega física de alimentos entre los **Voluntarios (Polinizadores)** y las **ONGs (Receptores)**.
+            </p>
+            <p class="sub-description mt-3">
+              Como donante, tu labor consiste en publicar excedentes desde la pestaña **Crear**. Una vez que un voluntario retire tu lote, él se encargará de realizar este handshake con el centro receptor.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==============================================
+           ROL: RECEPTOR (GENERADOR DE QR)
+           ============================================== -->
+      <div *ngIf="profile.role === 'receptor'" class="role-container animate__animated animate__fadeIn">
+        <div class="premium-card">
+          <div class="card-icon-header receptor-theme">
+            <ion-icon name="qr-code-outline"></ion-icon>
+          </div>
+          <div class="card-header">
+            <h2 class="card-title">Validar Recepción de Lote</h2>
+            <p class="card-subtitle">Acredita las donaciones entregadas en tu centro</p>
+          </div>
+
+          <div class="content-body text-center">
+            <!-- Si no hay token generado -->
+            <div *ngIf="!qrToken" class="generate-placeholder">
+              <p class="description">
+                Genera un código QR dinámico de validación. El voluntario lo escaneará en su móvil al entregarte el lote para cerrar el ciclo de manera segura.
+              </p>
+              <ion-button expand="block" class="primary-btn mt-4" (click)="generateQR()">
+                <ion-icon name="shield-checkmark-outline" slot="start"></ion-icon>
+                Generar Código QR
+              </ion-button>
+            </div>
+
+            <!-- Si hay token activo -->
+            <div *ngIf="qrToken" class="qr-container">
+              <p class="qr-timer-title">Código QR Activo</p>
+              
+              <div class="qr-canvas-wrapper">
+                <canvas #qrCanvas id="qrCanvas"></canvas>
+              </div>
+
+              <div class="timer-badge" [class.danger]="countdownText === 'Expirado'">
+                <ion-icon name="time-outline"></ion-icon>
+                <span>Expira en: <strong>{{ countdownText }}</strong></span>
+              </div>
+
+              <p class="qr-instructions">
+                Muestra este código QR al voluntario que te entrega el lote. Asegúrate de que lo escanee antes de que expire el tiempo.
+              </p>
+
+              <ion-button expand="block" fill="outline" color="medium" class="mt-4" (click)="resetSuccessState()">
+                Cancelar / Regenerar
+              </ion-button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==============================================
+           ROL: POLLINATOR (ESCANEADOR DE QR)
+           ============================================== -->
+      <div *ngIf="profile.role === 'pollinator'" class="role-container animate__animated animate__fadeIn">
+        <!-- Si no tiene lotes reclamados activos -->
+        <div *ngIf="claimedLots.length === 0" class="empty-state">
+          <div class="premium-card info-card">
+            <div class="card-icon-header pollinator-theme">
+              <ion-icon name="leaf-outline"></ion-icon>
+            </div>
+            <div class="card-header">
+              <h2 class="card-title">Sin entregas pendientes</h2>
+            </div>
+            <div class="content-body">
+              <p class="description">
+                Actualmente no tienes ningún lote reclamado en camino.
+              </p>
+              <p class="sub-description mt-3">
+                Para empezar a ayudar, ve al mapa de la pestaña **Bioma** o busca lotes disponibles en el feed, reclámalos y aparecerán aquí para que puedas validar su entrega segura.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Si tiene lotes reclamados activos -->
+        <div *ngIf="claimedLots.length > 0">
+          <div class="premium-card">
+            <div class="card-icon-header pollinator-theme">
+              <ion-icon name="camera-outline"></ion-icon>
+            </div>
+            
+            <div class="card-header">
+              <h2 class="card-title">Confirmar Entrega de Lote</h2>
+              <p class="card-subtitle">Escanea el QR del centro receptor para confirmar</p>
+            </div>
+
+            <div class="content-body">
+              <!-- Selector de Lote Reclamado -->
+              <div class="input-group">
+                <label class="input-label">Selecciona el lote a entregar:</label>
+                <ion-item lines="none" class="custom-select-item">
+                  <ion-select interface="action-sheet" placeholder="Selecciona un lote" [(ngModel)]="selectedClaim" class="w-100">
+                    <ion-select-option *ngFor="let claim of claimedLots" [value]="claim">
+                      📦 {{ claim.lots.name }} ({{ claim.lots.weight_kg }} kg)
+                    </ion-select-option>
+                  </ion-select>
+                </ion-item>
+              </div>
+
+              <!-- Lógica si está escaneando -->
+              <div *ngIf="isScanning" class="scanner-wrapper">
+                <p class="scanner-instruction">Apunta con la cámara al código QR generado por la ONG:</p>
+                <div class="reader-container">
+                  <div id="reader"></div>
+                  <div class="scanner-laser"></div>
+                </div>
+                <ion-button expand="block" color="danger" fill="outline" class="mt-4" (click)="stopCameraScanner()">
+                  <ion-icon name="close-circle-outline" slot="start"></ion-icon>
+                  Detener Cámara
+                </ion-button>
+              </div>
+
+              <!-- Lógica si no está escaneando -->
+              <div *ngIf="!isScanning" class="scan-options-container">
+                <ion-button expand="block" class="primary-btn mt-3" (click)="startCameraScanner()">
+                  <ion-icon name="scan-outline" slot="start"></ion-icon>
+                  Escanear con Cámara
+                </ion-button>
+
+                <div class="separator">
+                  <span>o bien</span>
+                </div>
+
+                <!-- Subir Imagen -->
+                <div class="upload-area">
+                  <ion-icon name="cloud-upload-outline" class="upload-icon"></ion-icon>
+                  <span class="upload-text">Sube una foto del código QR</span>
+                  <input type="file" id="qr-file-input" class="file-input-hidden" accept="image/*" (change)="onFileChange($event)">
+                  <label for="qr-file-input" class="upload-label-btn">Seleccionar Imagen</label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Contenedor oculto necesario para procesar subidas de fotos QR -->
+  <div id="reader-temp" style="display: none;"></div>
 </ion-content>

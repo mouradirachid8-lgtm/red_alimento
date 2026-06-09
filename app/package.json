@@ -30,8 +30,11 @@
     "@ionic/angular": "^8.0.0",
     "@supabase/supabase-js": "^2.107.0",
     "@types/leaflet": "^1.9.21",
+    "@types/qrcode": "^1.5.6",
+    "html5-qrcode": "^2.3.8",
     "ionicons": "^7.0.0",
     "leaflet": "^1.9.4",
+    "qrcode": "^1.5.4",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0",
     "zone.js": "~0.15.0"
