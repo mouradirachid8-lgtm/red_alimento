@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
+import { AuthService } from '../core/services/auth';
 
 @Component({
   selector: 'app-tabs',
@@ -6,8 +7,19 @@ import { Component } from '@angular/core';
   styleUrls: ['tabs.page.scss'],
   standalone: false,
 })
-export class TabsPage {
+export class TabsPage implements OnInit {
+  isDonor: boolean = false;
 
-  constructor() {}
+  constructor(private authService: AuthService) {}
 
+  async ngOnInit() {
+    try {
+      const profile = await this.authService.getCurrentProfile().toPromise();
+      if (profile) {
+        this.isDonor = profile.role === 'donor';
+      }
+    } catch (error) {
+      console.error('Error fetching user profile in TabsPage:', error);
+    }
+  }
 }
