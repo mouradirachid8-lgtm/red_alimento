@@ -182,16 +182,8 @@ export class LotDetailPage implements OnInit {
 
     if (progress >= this.CLAIM_THRESHOLD) {
       if (this.claimed) {
-        // Visual-only cancel action: show toast and reset slider
-        const toast = await this.toastCtrl.create({
-          message: 'Cancelación visual confirmada (lógica no implementada) ✓',
-          duration: 2500,
-          color: 'warning',
-          position: 'bottom',
-        });
-        await toast.present();
-        this.sliderPos = 0;
-        this.sliderFill = 0;
+        // ── Cancel the claim ──
+        await this.doCancel();
       } else {
         // ── Claim the lot ──
         await this.doClaim();
@@ -201,6 +193,20 @@ export class LotDetailPage implements OnInit {
       this.sliderPos = 0;
       this.sliderFill = 0;
     }
+  }
+
+  private doCancel() {
+    if (!this.lot) return;
+    this.sliderPos = 0;
+    this.sliderFill = 0;
+    this.router.navigate(['/tabs/cancel-lot'], {
+      queryParams: {
+        lotId:    this.lot.id,
+        name:     this.lot.name,
+        weight:   this.lot.weight_kg,
+        isDonor:  'false',
+      }
+    });
   }
 
   private async doClaim() {

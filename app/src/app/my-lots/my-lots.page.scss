@@ -1,0 +1,171 @@
+// ── Layout ───────────────────────────────────────────────────────────
+.loading-container,
+.error-container,
+.empty-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 24px;
+  text-align: center;
+  gap: 12px;
+  color: var(--ion-color-medium);
+}
+
+.error-icon,
+.empty-icon {
+  font-size: 56px;
+  opacity: 0.5;
+}
+
+.empty-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 0;
+  color: var(--ion-color-dark);
+}
+
+.empty-sub {
+  font-size: 0.9rem;
+  margin: 0;
+  max-width: 280px;
+  line-height: 1.5;
+}
+
+// ── Lost banner ───────────────────────────────────────────────────────
+.lost-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 12px 16px 4px;
+  padding: 12px 14px;
+  background: rgba(var(--ion-color-warning-rgb), 0.12);
+  border-left: 3px solid var(--ion-color-warning);
+  border-radius: 8px;
+  font-size: 0.82rem;
+  color: var(--ion-color-dark);
+  line-height: 1.45;
+
+  ion-icon {
+    font-size: 18px;
+    color: var(--ion-color-warning);
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+}
+
+// ── List ──────────────────────────────────────────────────────────────
+.lots-list {
+  padding: 8px 12px;
+  background: transparent;
+}
+
+.lot-item-sliding {
+  margin-bottom: 10px;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+// ── Card ──────────────────────────────────────────────────────────────
+.lot-card {
+  --background: var(--ion-color-light, #f7f7f7);
+  --border-radius: 14px;
+  --padding-start: 0;
+  --inner-padding-end: 0;
+  --padding-top: 0;
+  --padding-bottom: 0;
+  border-radius: 14px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.07);
+
+  &:active {
+    opacity: 0.85;
+  }
+}
+
+.lot-card-inner {
+  width: 100%;
+  padding: 14px 16px 12px;
+}
+
+// ── Status row ────────────────────────────────────────────────────────
+.lot-status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.75rem;
+  padding: 4px 10px;
+  border-radius: 20px;
+
+  ion-icon {
+    font-size: 13px;
+  }
+}
+
+.lot-date {
+  font-size: 0.75rem;
+  color: var(--ion-color-medium);
+}
+
+// ── Lot info ──────────────────────────────────────────────────────────
+.lot-name {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ion-color-dark);
+  margin-bottom: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lot-desc {
+  font-size: 0.82rem;
+  color: var(--ion-color-medium);
+  margin-bottom: 10px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+// ── Chips ─────────────────────────────────────────────────────────────
+.lot-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(var(--ion-color-success-rgb), 0.1);
+  color: var(--ion-color-success-shade);
+  border-radius: 20px;
+  padding: 3px 10px;
+  font-size: 0.76rem;
+  font-weight: 500;
+
+  ion-icon {
+    font-size: 13px;
+  }
+}
+
+// ── Cancel action ─────────────────────────────────────────────────────
+.lot-actions {
+  display: flex;
+  justify-content: flex-end;
+
+  ion-button {
+    --border-radius: 20px;
+    font-size: 0.82rem;
+    height: 32px;
+  }
+}
