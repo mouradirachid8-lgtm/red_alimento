@@ -28,6 +28,10 @@ const routes: Routes = [
         loadChildren: () => import('../my-lots/my-lots.module').then(m => m.MyLotsPageModule)
       },
       {
+        path: 'cancel-lot',
+        loadChildren: () => import('../cancel-lot/cancel-lot.module').then(m => m.CancelLotPageModule)
+      },
+      {
         path: '',
         redirectTo: '/tabs/biome',
         pathMatch: 'full'

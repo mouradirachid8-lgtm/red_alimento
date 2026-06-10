@@ -1,10 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import {
-  AlertController,
-  ToastController,
-  ActionSheetController,
-} from '@ionic/angular';
+import { ToastController } from '@ionic/angular';
 import { LotsService } from 'src/app/core/services/lots';
 import { AuthService } from 'src/app/core/services/auth';
 import { Lot, LotStatus } from 'src/app/models';
@@ -15,14 +11,6 @@ type CancelReason =
   | 'transport_issue'
   | 'change_of_plans'
   | 'other';
-
-const CANCEL_REASON_LABELS: Record<CancelReason, string> = {
-  no_time: 'No tengo tiempo',
-  not_as_expected: 'El lote no era lo esperado',
-  transport_issue: 'Problema de transporte',
-  change_of_plans: 'Cambio de planes',
-  other: 'Otro motivo',
-};
 
 @Component({
   selector: 'app-my-lots',
@@ -43,9 +31,7 @@ export class MyLotsPage implements OnInit {
     private lotsService: LotsService,
     private authService: AuthService,
     private router: Router,
-    private alertCtrl: AlertController,
     private toastCtrl: ToastController,
-    private actionSheetCtrl: ActionSheetController
   ) {}
 
   async ngOnInit() {
@@ -140,120 +126,14 @@ export class MyLotsPage implements OnInit {
   }
 
   async onCancelTap(lot: Lot) {
-    const actionSheet = await this.actionSheetCtrl.create({
-      header: 'Cancelar lote',
-      subHeader: lot.name,
-      buttons: [
-        {
-          text: CANCEL_REASON_LABELS['no_time'],
-          icon: 'time-outline',
-          handler: () => this.confirmCancel(lot, 'no_time'),
-        },
-        {
-          text: CANCEL_REASON_LABELS['transport_issue'],
-          icon: 'car-outline',
-          handler: () => this.confirmCancel(lot, 'transport_issue'),
-        },
-        {
-          text: CANCEL_REASON_LABELS['change_of_plans'],
-          icon: 'refresh-outline',
-          handler: () => this.confirmCancel(lot, 'change_of_plans'),
-        },
-        {
-          text: CANCEL_REASON_LABELS['not_as_expected'],
-          icon: 'alert-circle-outline',
-          handler: () => this.confirmCancel(lot, 'not_as_expected'),
-        },
-        {
-          text: 'Otro motivo',
-          icon: 'chatbubble-outline',
-          handler: () => this.promptOtherReason(lot),
-        },
-        {
-          text: 'Atrás',
-          icon: 'close',
-          role: 'cancel',
-        },
-      ],
-    });
-    await actionSheet.present();
-  }
-
-  private async promptOtherReason(lot: Lot) {
-    const alert = await this.alertCtrl.create({
-      header: 'Otro motivo',
-      inputs: [
-        {
-          name: 'comment',
-          type: 'textarea',
-          placeholder: 'Describe brevemente el motivo...',
-        },
-      ],
-      buttons: [
-        { text: 'Cancelar', role: 'cancel' },
-        {
-          text: 'Confirmar',
-          handler: (data) => {
-            this.executeCancellation(lot, 'other', data.comment?.trim() || '');
-          },
-        },
-      ],
-    });
-    await alert.present();
-  }
-
-  private async confirmCancel(lot: Lot, reason: CancelReason) {
-    const label = CANCEL_REASON_LABELS[reason];
-    const alert = await this.alertCtrl.create({
-      header: '¿Confirmar cancelación?',
-      message: `Motivo: <strong>${label}</strong>`,
-      buttons: [
-        { text: 'No', role: 'cancel' },
-        {
-          text: 'Sí, cancelar',
-          role: 'destructive',
-          handler: () => this.executeCancellation(lot, reason),
-        },
-      ],
-    });
-    await alert.present();
-  }
-
-  private async executeCancellation(
-    lot: Lot,
-    reason: CancelReason,
-    comment?: string
-  ) {
-    try {
-      if (this.isDonor) {
-        await this.lotsService.cancelLot(lot.id, reason, comment);
-      } else {
-        await this.lotsService.cancelClaim(lot.id, reason, comment);
+    this.router.navigate(['/tabs/cancel-lot'], {
+      queryParams: {
+        lotId:   lot.id,
+        name:    lot.name,
+        weight:  lot.weight_kg,
+        isDonor: this.isDonor ? 'true' : 'false',
       }
-
-      // Actualizar estado local
-      const idx = this.lots.findIndex((l) => l.id === lot.id);
-      if (idx !== -1) this.lots[idx] = { ...this.lots[idx], status: 'cancelled' };
-
-      const toast = await this.toastCtrl.create({
-        message: this.isDonor
-          ? 'Lote cancelado. Ya no es visible en el mapa.'
-          : 'Reclamación cancelada. El lote vuelve a estar disponible.',
-        duration: 3000,
-        color: 'warning',
-        position: 'bottom',
-      });
-      await toast.present();
-    } catch (e: any) {
-      console.error('executeCancellation error', e);
-      const toast = await this.toastCtrl.create({
-        message: 'Error al cancelar. Inténtalo de nuevo.',
-        duration: 3000,
-        color: 'danger',
-        position: 'bottom',
-      });
-      await toast.present();
-    }
+    });
   }
 
   async doRefresh(event: any) {

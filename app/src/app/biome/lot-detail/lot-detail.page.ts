@@ -195,38 +195,18 @@ export class LotDetailPage implements OnInit {
     }
   }
 
-  private async doCancel() {
-    if (!this.lot || this.isClaiming) return;
-    this.isClaiming = true;
-
-    try {
-      await this.lotsService.cancelClaim(this.lot.id, 'change_of_plans');
-      this.lot.status = 'available';
-      this.claimed = false;
-      this.sliderPos = 0;
-      this.sliderFill = 0;
-
-      const toast = await this.toastCtrl.create({
-        message: 'Reclamación cancelada. El lote vuelve a estar disponible.',
-        duration: 3000,
-        color: 'warning',
-        position: 'bottom',
-      });
-      await toast.present();
-    } catch (e: any) {
-      console.error('cancelClaim error', e);
-      const toast = await this.toastCtrl.create({
-        message: 'Error al cancelar. Inténtalo de nuevo.',
-        duration: 3000,
-        color: 'danger',
-        position: 'bottom',
-      });
-      await toast.present();
-      this.sliderPos = 0;
-      this.sliderFill = 0;
-    } finally {
-      this.isClaiming = false;
-    }
+  private doCancel() {
+    if (!this.lot) return;
+    this.sliderPos = 0;
+    this.sliderFill = 0;
+    this.router.navigate(['/tabs/cancel-lot'], {
+      queryParams: {
+        lotId:    this.lot.id,
+        name:     this.lot.name,
+        weight:   this.lot.weight_kg,
+        isDonor:  'false',
+      }
+    });
   }
 
   private async doClaim() {
