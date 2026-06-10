@@ -110,10 +110,10 @@ El equipo está formado por **8 miembros** y el trabajo se divide en **features 
 | Iñaki | Feature 2 - Mapa y Geolocalización (Biome)|
 | Gabriel | Feature 3 — Publicación de Lotes (Create) |
 | Daniel | Feature 4 - Detalle y Reclamación |
-| _Por asignar_ | Feature X |
-| _Por asignar_ | Feature X |
+| Georg | Feature 5 - QR Handshake |
+| Rachid | Feature 6 — Cancelación y Estados |
 | Alberto | Feature 7 — Impact Dashboard y Perfil |
-| _Por asignar_ | Feature X |
+| Pablo | Feature 8 - Waggle Dance y Notificaciones |
 
 ### Orden de implementación recomendado
 

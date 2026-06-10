@@ -5,16 +5,17 @@ import { FormsModule } from '@angular/forms';
 import { IonicModule } from '@ionic/angular';
 
 import { ImpactPageRoutingModule } from './impact-routing.module';
-
 import { ImpactPage } from './impact.page';
+import { ImpactService } from 'src/app/core/services/impact';
 
 @NgModule({
   imports: [
     CommonModule,
     FormsModule,
     IonicModule,
-    ImpactPageRoutingModule
+    ImpactPageRoutingModule,
   ],
-  declarations: [ImpactPage]
+  declarations: [ImpactPage],
+  providers: [ImpactService],
 })
 export class ImpactPageModule {}

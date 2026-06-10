@@ -6,6 +6,7 @@ import { geocode, GeocodeResult, reverseGeocode } from 'src/app/core/services/ge
 import { AlertController } from '@ionic/angular';
 import { LotsService } from 'src/app/core/services/lots';
 import { Lot } from 'src/app/models';
+import { SupabaseService } from 'src/app/core/services/supabase';
 
 @Component({
   selector: 'app-biome',
@@ -32,12 +33,18 @@ export class BiomePage implements OnInit {
     private geo: GeolocationService,
     private alertCtrl: AlertController,
     private lotsService: LotsService,
-    private router: Router
+    private router: Router,
+    private supabaseService: SupabaseService
   ) {
     try {
       const raw = localStorage.getItem('geocodeCacheV2');
       if (raw) this.geocodeCache = JSON.parse(raw);
     } catch { }
+
+    // Helper global temporal para el botón de reclamación
+    (window as any).claimLotHelper = (lotId: string) => {
+      this.claimLot(lotId);
+    };
   }
 
   ionViewDidEnter() {
@@ -389,6 +396,132 @@ export class BiomePage implements OnInit {
       ]
     });
     await alert.present();
+  }
+
+  async claimLot(lotId: string) {
+    try {
+      const { data: userData, error: userError } = await this.supabaseService.client.auth.getUser();
+      if (userError || !userData?.user) {
+        const authAlert = await this.alertCtrl.create({
+          header: 'Sesión Requerida',
+          message: 'Debes iniciar sesión con una cuenta de Polinizador para reclamar lotes.',
+          buttons: ['OK']
+        });
+        await authAlert.present();
+        return;
+      }
+
+      // Buscar el perfil para verificar rol de pollinator
+      const { data: profile, error: profileError } = await this.supabaseService.client
+        .from('profiles')
+        .select('role')
+        .eq('id', userData.user.id)
+        .single();
+
+      if (profileError || !profile || profile.role !== 'pollinator') {
+        const roleAlert = await this.alertCtrl.create({
+          header: 'Acceso Denegado',
+          message: 'Solo los usuarios con rol de Polinizador pueden reclamar lotes.',
+          buttons: ['OK']
+        });
+        await roleAlert.present();
+        return;
+      }
+
+      // Obtener la lista de ONGs (receptores) activas para asignar el lote
+      const { data: receptors, error: receptorsError } = await this.supabaseService.client
+        .from('profiles')
+        .select('id, name, email')
+        .eq('role', 'receptor');
+
+      if (receptorsError || !receptors || receptors.length === 0) {
+        const noReceptorAlert = await this.alertCtrl.create({
+          header: 'Sin Receptores',
+          message: 'No hay ONGs (receptores) en el sistema para entregar el lote. Crea un usuario con rol "receptor" primero.',
+          buttons: ['OK']
+        });
+        await noReceptorAlert.present();
+        return;
+      }
+
+      // Crear las opciones para el diálogo de selección de ONG
+      const inputs = receptors.map((r: { id: string; name?: string; email?: string }, index: number) => ({
+        name: 'receptor',
+        type: 'radio' as const,
+        label: r.name || r.email || `ONG ${index + 1}`,
+        value: r.id,
+        checked: index === 0
+      }));
+
+      const claimConfirmAlert = await this.alertCtrl.create({
+        header: 'Seleccionar ONG de Destino',
+        message: 'Selecciona la ONG a la que vas a entregar este lote:',
+        inputs,
+        buttons: [
+          { text: 'Cancelar', role: 'cancel' },
+          {
+            text: 'Confirmar Reclamación',
+            handler: async (receptorId) => {
+              if (!receptorId) return;
+
+              // Insertar la reclamación en public.claims
+              const { error: insertError } = await this.supabaseService.client
+                .from('claims')
+                .insert({
+                  lot_id: lotId,
+                  pollinator_id: userData.user.id,
+                  receptor_id: receptorId
+                });
+
+              if (insertError) {
+                console.error('Error al insertar reclamación:', insertError);
+                const errAlert = await this.alertCtrl.create({
+                  header: 'Error al Reclamar',
+                  message: insertError.message,
+                  buttons: ['OK']
+                });
+                await errAlert.present();
+                return;
+              }
+
+              // Actualizar el estado del lote a 'claimed' en public.lots
+              const { error: updateError } = await this.supabaseService.client
+                .from('lots')
+                .update({ status: 'claimed' })
+                .eq('id', lotId);
+
+              if (updateError) {
+                console.error('Error al actualizar estado del lote:', updateError);
+                const errAlert = await this.alertCtrl.create({
+                  header: 'Error al Actualizar Lote',
+                  message: updateError.message,
+                  buttons: ['OK']
+                });
+                await errAlert.present();
+                return;
+              }
+
+              // Mensaje de éxito
+              const successAlert = await this.alertCtrl.create({
+                header: '¡Reclamado!',
+                message: 'Lote reclamado con éxito. Ahora puedes gestionarlo en la pestaña de Handshake.',
+                buttons: ['OK']
+              });
+              await successAlert.present();
+
+              // Forzar recarga del mapa en la última ubicación para refrescar marcadores
+              if (this.lastCenter) {
+                this.loadLotsAround(this.lastCenter.lat, this.lastCenter.lng, this.radiusKm);
+              }
+            }
+          }
+        ]
+      });
+
+      await claimConfirmAlert.present();
+    } catch (error: any) {
+      console.error('Error en el flujo de reclamación:', error);
+    }
   }
 
 }
