@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
 import { IonicModule } from '@ionic/angular';
+import { RouterModule } from '@angular/router';
 
 import { BiomePageRoutingModule } from './biome-routing.module';
 
@@ -13,6 +14,7 @@ import { BiomePage } from './biome.page';
     CommonModule,
     FormsModule,
     IonicModule,
+    RouterModule,
     BiomePageRoutingModule
   ],
   declarations: [BiomePage]

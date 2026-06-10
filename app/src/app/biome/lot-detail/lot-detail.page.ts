@@ -1,0 +1,240 @@
+import { Component, OnInit, ViewChild, ElementRef, NgZone } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { ToastController } from '@ionic/angular';
+import { LotsService } from 'src/app/core/services/lots';
+import { AuthService } from 'src/app/core/services/auth';
+import { Lot } from 'src/app/models';
+
+@Component({
+  selector: 'app-lot-detail',
+  templateUrl: './lot-detail.page.html',
+  styleUrls: ['./lot-detail.page.scss'],
+  standalone: false,
+})
+export class LotDetailPage implements OnInit {
+  @ViewChild('sliderTrack') sliderTrack!: ElementRef<HTMLElement>;
+
+  lot: Lot | null = null;
+  isLoading = true;
+  error: string | null = null;
+  isClaiming = false;
+  claimed = false;
+  donorName = 'Logística Simbiótica';
+
+  // Slider state
+  sliderPos = 0;
+  sliderFill = 0;
+  private sliderStartX = 0;
+  private sliderDragging = false;
+  private sliderTrackWidth = 0;
+  private readonly THUMB_SIZE = 60; // px (44px thumb + 8px each side padding)
+  private readonly CLAIM_THRESHOLD = 0.85; // 85% of track width
+
+  // Coordenadas del usuario (pasadas como query params desde BiomePage)
+  private userLat?: number;
+  private userLng?: number;
+
+  constructor(
+    private route: ActivatedRoute,
+    private router: Router,
+    private lotsService: LotsService,
+    private authService: AuthService,
+    private toastCtrl: ToastController,
+    private ngZone: NgZone
+  ) { }
+
+  ngOnInit() {
+    const id = this.route.snapshot.paramMap.get('id');
+    const lat = this.route.snapshot.queryParamMap.get('lat');
+    const lng = this.route.snapshot.queryParamMap.get('lng');
+    if (lat) this.userLat = parseFloat(lat);
+    if (lng) this.userLng = parseFloat(lng);
+
+    if (!id) {
+      this.error = 'ID de lote no encontrado.';
+      this.isLoading = false;
+      return;
+    }
+    this.loadLot(id);
+  }
+
+  private async loadLot(id: string) {
+    try {
+      this.lot = await this.lotsService.getLotById(id);
+
+      // Check if already claimed by looking at the claims table
+      if (this.lot.status === 'claimed') {
+        const claim = await this.lotsService.getClaimForLot(id);
+        if (claim) {
+          // Get current user to check if they are the claimer
+          const { data: userData } = await (this.lotsService as any).supabase.client.auth.getUser();
+          const uid = userData?.user?.id;
+          if (uid && (claim.pollinator_id === uid || claim.receptor_id === uid)) {
+            this.claimed = true;
+          }
+        }
+      }
+    } catch (e: any) {
+      this.error = 'No se pudo cargar el lote. Inténtalo de nuevo.';
+      console.error('loadLot error', e);
+    } finally {
+      this.isLoading = false;
+    }
+  }
+
+  get categoryImage(): string {
+    if (!this.lot) return '';
+    const photos: Record<string, string> = {
+      'fruit': '1610832958506-aa56368176cf',
+      'vegetables': '1597362925123-77861d3fbac7',
+      'bakery': '1509440159596-0249088772ff',
+      'dairy': '1628088062820-0e0bd3115469',
+      'meat': '1603048297172-c92544798d5e',
+      'fish': '1615141982325-46f5409848bd',
+      'drinks': '1556881286-fc6915169721',
+      'canned': '1587049352847-81a56d773c1c',
+      'frozen': '1550828520-4cb496926fc9',
+      'other': '1542838132-92c53300491e'
+    };
+    const id = photos[this.lot.category] || '1542838132-92c53300491e';
+    return `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=800&h=440&q=80`;
+  }
+
+  get expiryLabel(): string {
+    if (!this.lot) return '';
+    const now = new Date().getTime();
+    const exp = new Date(this.lot.expires_at).getTime();
+    const diffMs = exp - now;
+    if (diffMs <= 0) return 'Caducado';
+    const mins = Math.floor(diffMs / 60000);
+    if (mins < 60) return `${mins} minutos`;
+    const hours = Math.floor(mins / 60);
+    if (hours < 24) return `${hours} horas`;
+    return `${Math.floor(hours / 24)} días`;
+  }
+
+  get distanceLabel(): string {
+    if (this.userLat == null || this.userLng == null || !this.lot) return '—';
+    // Distance is calculated in BiomePage but we receive it via query param as label
+    const d = this.route.snapshot.queryParamMap.get('dist');
+    return d || '—';
+  }
+
+  goBack() {
+    this.router.navigate(['/tabs/biome']);
+  }
+
+  // ── Slider: Touch events ──
+
+  onSliderTouchStart(event: TouchEvent) {
+    const touch = event.touches[0];
+    this.startDrag(touch.clientX);
+  }
+
+  onSliderTouchMove(event: TouchEvent) {
+    if (!this.sliderDragging) return;
+    event.preventDefault();
+    const touch = event.touches[0];
+    this.moveDrag(touch.clientX);
+  }
+
+  onSliderTouchEnd(_event: TouchEvent) {
+    this.endDrag();
+  }
+
+  // ── Slider: Mouse events (desktop testing) ──
+
+  onSliderMouseDown(event: MouseEvent) {
+    this.startDrag(event.clientX);
+    const moveHandler = (e: MouseEvent) => this.ngZone.run(() => this.moveDrag(e.clientX));
+    const upHandler = () => {
+      this.ngZone.run(() => this.endDrag());
+      window.removeEventListener('mousemove', moveHandler);
+      window.removeEventListener('mouseup', upHandler);
+    };
+    window.addEventListener('mousemove', moveHandler);
+    window.addEventListener('mouseup', upHandler);
+  }
+
+  private startDrag(clientX: number) {
+    if (this.isClaiming) return;
+    this.sliderDragging = true;
+    this.sliderStartX = clientX;
+    const el = this.sliderTrack?.nativeElement;
+    this.sliderTrackWidth = el ? el.getBoundingClientRect().width : 300;
+  }
+
+  private moveDrag(clientX: number) {
+    if (!this.sliderDragging) return;
+    const delta = clientX - this.sliderStartX;
+    const maxPos = this.sliderTrackWidth - this.THUMB_SIZE;
+    const newPos = Math.max(0, Math.min(delta, maxPos));
+    this.sliderPos = newPos;
+    this.sliderFill = newPos;
+  }
+
+  private async endDrag() {
+    if (!this.sliderDragging) return;
+    this.sliderDragging = false;
+
+    const maxPos = this.sliderTrackWidth - this.THUMB_SIZE;
+    const progress = this.sliderPos / maxPos;
+
+    if (progress >= this.CLAIM_THRESHOLD) {
+      if (this.claimed) {
+        // Visual-only cancel action: show toast and reset slider
+        const toast = await this.toastCtrl.create({
+          message: 'Cancelación visual confirmada (lógica no implementada) ✓',
+          duration: 2500,
+          color: 'warning',
+          position: 'bottom',
+        });
+        await toast.present();
+        this.sliderPos = 0;
+        this.sliderFill = 0;
+      } else {
+        // ── Claim the lot ──
+        await this.doClaim();
+      }
+    } else {
+      // ── Snap back ──
+      this.sliderPos = 0;
+      this.sliderFill = 0;
+    }
+  }
+
+  private async doClaim() {
+    if (!this.lot || this.isClaiming) return;
+    this.isClaiming = true;
+
+    try {
+      await this.lotsService.claimLot(this.lot.id);
+      this.lot.status = 'claimed';
+      this.claimed = true;
+      this.sliderPos = 0;
+      this.sliderFill = 0;
+
+      const toast = await this.toastCtrl.create({
+        message: '¡Lote reclamado! ✓',
+        duration: 2500,
+        color: 'success',
+        position: 'bottom',
+      });
+      await toast.present();
+    } catch (e: any) {
+      console.error('claimLot error', e);
+      const toast = await this.toastCtrl.create({
+        message: 'Error al reclamar el lote. Inténtalo de nuevo.',
+        duration: 3000,
+        color: 'danger',
+        position: 'bottom',
+      });
+      await toast.present();
+      // Snap slider back
+      this.sliderPos = 0;
+      this.sliderFill = 0;
+    } finally {
+      this.isClaiming = false;
+    }
+  }
+}
