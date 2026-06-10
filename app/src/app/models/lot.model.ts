@@ -1,6 +1,6 @@
 export type LotUrgency = 'low' | 'medium' | 'high';
 
-export type LotStatus = 'available' | 'claimed' | 'delivered' | 'cancelled';
+export type LotStatus = 'available' | 'claimed' | 'delivered' | 'cancelled' | 'expired' | 'lost';
 
 export interface Lot {
   id: string;
@@ -14,6 +14,7 @@ export interface Lot {
   address: string;
   status: LotStatus;
   created_at: string;
+  expired_at: string | null;
 }
 
 export interface Claim {

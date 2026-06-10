@@ -182,16 +182,8 @@ export class LotDetailPage implements OnInit {
 
     if (progress >= this.CLAIM_THRESHOLD) {
       if (this.claimed) {
-        // Visual-only cancel action: show toast and reset slider
-        const toast = await this.toastCtrl.create({
-          message: 'Cancelación visual confirmada (lógica no implementada) ✓',
-          duration: 2500,
-          color: 'warning',
-          position: 'bottom',
-        });
-        await toast.present();
-        this.sliderPos = 0;
-        this.sliderFill = 0;
+        // ── Cancel the claim ──
+        await this.doCancel();
       } else {
         // ── Claim the lot ──
         await this.doClaim();
@@ -200,6 +192,40 @@ export class LotDetailPage implements OnInit {
       // ── Snap back ──
       this.sliderPos = 0;
       this.sliderFill = 0;
+    }
+  }
+
+  private async doCancel() {
+    if (!this.lot || this.isClaiming) return;
+    this.isClaiming = true;
+
+    try {
+      await this.lotsService.cancelClaim(this.lot.id, 'change_of_plans');
+      this.lot.status = 'available';
+      this.claimed = false;
+      this.sliderPos = 0;
+      this.sliderFill = 0;
+
+      const toast = await this.toastCtrl.create({
+        message: 'Reclamación cancelada. El lote vuelve a estar disponible.',
+        duration: 3000,
+        color: 'warning',
+        position: 'bottom',
+      });
+      await toast.present();
+    } catch (e: any) {
+      console.error('cancelClaim error', e);
+      const toast = await this.toastCtrl.create({
+        message: 'Error al cancelar. Inténtalo de nuevo.',
+        duration: 3000,
+        color: 'danger',
+        position: 'bottom',
+      });
+      await toast.present();
+      this.sliderPos = 0;
+      this.sliderFill = 0;
+    } finally {
+      this.isClaiming = false;
     }
   }
 
