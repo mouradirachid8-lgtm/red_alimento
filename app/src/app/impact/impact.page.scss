@@ -1,28 +1,448 @@
+// ─── Impact Page — RedAlimento ────────────────────────────────────────────────
+// Sigue los design tokens definidos en src/theme/variables.scss
+
+// ── Toolbar personalizada ────────────────────────────────────────────────────
+.impact-toolbar {
+  --background: var(--ra-green-800);
+  --color: #ffffff;
+
+  &__title {
+    font-family: var(--ra-font-display);
+    font-size: 18px;
+    font-weight: 700;
+    color: #ffffff;
+  }
+}
+
+// ── Scroll container ─────────────────────────────────────────────────────────
 .impact-content {
   --background: var(--ra-cream-50);
 }
 
 .impact-container {
-  max-width: 420px;
+  max-width: 480px;
   margin: 0 auto;
-  padding: 24px;
-  min-height: 100%;
+  padding: 20px 16px 40px;
   display: flex;
   flex-direction: column;
+  gap: 16px;
 }
 
-.placeholder {
+// ── Skeletons ────────────────────────────────────────────────────────────────
+.skeleton-card {
+  height: 96px;
+  border-radius: var(--ra-radius-md);
+  background: linear-gradient(90deg, var(--ra-cream-100) 25%, var(--ra-gray-100) 50%, var(--ra-cream-100) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
+
+  &--short { height: 56px; }
+}
+
+@keyframes shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+// ── Perfil: avatar + nombre + rol ────────────────────────────────────────────
+.profile-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: var(--ra-green-800);
+  border-radius: var(--ra-radius-md);
+  padding: 18px 20px;
+  box-shadow: var(--ra-shadow-card);
+
+  &__avatar {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: var(--ra-green-600);
+    color: #fff;
+    font-family: var(--ra-font-display);
+    font-size: 20px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border: 2px solid rgba(255,255,255,0.3);
+  }
+
+  &__info { flex: 1; }
+
+  &__name {
+    margin: 0;
+    font-family: var(--ra-font-display);
+    font-size: 17px;
+    font-weight: 700;
+    color: #ffffff;
+    line-height: 1.2;
+  }
+
+  &__role {
+    margin: 4px 0 0;
+    font-family: var(--ra-font-body);
+    font-size: 12px;
+    color: rgba(255,255,255,0.75);
+  }
+}
+
+// ── Card nivel actual ────────────────────────────────────────────────────────
+.level-card {
+  background: var(--ra-green-800);
+  border-radius: var(--ra-radius-md);
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: var(--ra-shadow-soft);
+
+  &__label {
+    font-family: var(--ra-font-body);
+    font-size: 11px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.65);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 4px;
+  }
+
+  &__name {
+    font-family: var(--ra-font-display);
+    font-size: 20px;
+    font-weight: 700;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  &__emoji { font-size: 22px; }
+}
+
+// ── Section card (contenedor genérico) ──────────────────────────────────────
+.section-card {
+  background: #ffffff;
+  border-radius: var(--ra-radius-md);
+  padding: 20px;
+  box-shadow: var(--ra-shadow-soft);
+
+  &--green {
+    background: var(--ra-green-100);
+    border: 1px solid var(--ra-green-400);
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  &__icon { font-size: 18px; }
+
+  &__title {
+    margin: 0;
+    font-family: var(--ra-font-display);
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ra-green-800);
+  }
+
+  &__subtitle {
+    margin: -8px 0 16px;
+    font-family: var(--ra-font-body);
+    font-size: 13px;
+    color: var(--ra-gray-600);
+  }
+}
+
+// ── Barra de progreso ────────────────────────────────────────────────────────
+.progress-bar {
+  &__track {
+    height: 10px;
+    background: var(--ra-gray-100);
+    border-radius: var(--ra-radius-pill);
+    overflow: hidden;
+    margin-bottom: 8px;
+  }
+
+  &__fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--ra-green-600) 0%, var(--ra-green-800) 100%);
+    border-radius: var(--ra-radius-pill);
+    transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  &__label {
+    margin: 0 0 12px;
+    font-family: var(--ra-font-body);
+    font-size: 12px;
+    color: var(--ra-gray-600);
+    font-weight: 500;
+  }
+}
+
+// ── Mensaje "Tu planta crece" ────────────────────────────────────────────────
+.mycelium-message {
+  background: var(--ra-cream-100);
+  border-radius: var(--ra-radius-sm);
+  padding: 12px 16px;
+  text-align: center;
+
+  p {
+    margin: 0;
+    font-family: var(--ra-font-body);
+    font-size: 13px;
+    color: var(--ra-green-800);
+    font-weight: 500;
+  }
+}
+
+// ── Grid de stats ────────────────────────────────────────────────────────────
+.stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.stat-item {
+  background: var(--ra-cream-50);
+  border: 1px solid var(--ra-gray-100);
+  border-radius: var(--ra-radius-sm);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+
+  &--wide {
+    width: 100%;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    background: var(--ra-cream-50);
+    border: 1px solid var(--ra-gray-100);
+    border-radius: var(--ra-radius-sm);
+    padding: 14px 16px;
+  }
+
+  &__icon {
+    font-size: 20px;
+    margin-bottom: 4px;
+  }
+
+  &__value {
+    font-family: var(--ra-font-display);
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--ra-green-800);
+    line-height: 1;
+  }
+
+  &__label {
+    font-family: var(--ra-font-body);
+    font-size: 12px;
+    color: var(--ra-gray-600);
+    font-weight: 500;
+  }
+
+  &--wide &__value {
+    font-size: 32px;
+  }
+}
+
+// ── Lista de logros ──────────────────────────────────────────────────────────
+.achievements-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.achievement-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--ra-radius-sm);
+  transition: transform 0.15s ease;
+
+  &--unlocked {
+    background: var(--ra-green-100);
+    border: 1px solid var(--ra-green-400);
+  }
+
+  &--locked {
+    background: var(--ra-cream-100);
+    border: 1px solid var(--ra-gray-100);
+  }
+
+  &__emoji {
+    font-size: 28px;
+    flex-shrink: 0;
+  }
+
+  &__info { flex: 1; }
+
+  &__name {
+    margin: 0 0 2px;
+    font-family: var(--ra-font-body);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ra-green-800);
+  }
+
+  &__desc {
+    margin: 0;
+    font-family: var(--ra-font-body);
+    font-size: 12px;
+    color: var(--ra-gray-600);
+  }
+
+  &__check {
+    font-size: 22px;
+    color: var(--ra-green-800);
+  }
+
+  &__progress-badge {
+    font-family: var(--ra-font-body);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ra-orange-500);
+    background: rgba(231, 138, 31, 0.12);
+    border-radius: var(--ra-radius-pill);
+    padding: 4px 10px;
+    white-space: nowrap;
+  }
+}
+
+// ── Grid equivalente ambiental ───────────────────────────────────────────────
+.env-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.env-item {
+  background: #ffffff;
+  border-radius: var(--ra-radius-sm);
+  padding: 16px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+
+  &__value {
+    font-family: var(--ra-font-display);
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--ra-green-800);
+    line-height: 1;
+  }
+
+  &__label {
+    font-family: var(--ra-font-body);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ra-green-800);
+    margin: 4px 0 2px;
+  }
+
+  &__desc {
+    font-family: var(--ra-font-body);
+    font-size: 11px;
+    color: var(--ra-gray-600);
+    line-height: 1.3;
+  }
+}
+
+// ── Lista actividad reciente ─────────────────────────────────────────────────
+.activity-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.activity-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--ra-gray-100);
+
+  &:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+
+  &__icon-wrap {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--ra-green-100);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  &__icon {
+    font-size: 18px;
+    color: var(--ra-green-800);
+  }
+
+  &__body { flex: 1; }
+
+  &__action {
+    margin: 0 0 2px;
+    font-family: var(--ra-font-body);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ra-gray-900);
+  }
+
+  &__name {
+    margin: 0;
+    font-family: var(--ra-font-body);
+    font-size: 12px;
+    color: var(--ra-green-800);
+  }
+
+  &__weight {
+    margin: 0;
+    font-family: var(--ra-font-body);
+    font-size: 12px;
+    color: var(--ra-gray-600);
+  }
+
+  &__time {
+    font-family: var(--ra-font-body);
+    font-size: 11px;
+    color: var(--ra-gray-600);
+    white-space: nowrap;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+}
+
+// ── Estado vacío ─────────────────────────────────────────────────────────────
+.empty-state {
   flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 16px;
-  color: var(--ra-gray-600);
   text-align: center;
+  padding: 60px 20px;
+  color: var(--ra-gray-600);
 
   ion-icon {
-    font-size: 48px;
+    font-size: 56px;
     color: var(--ra-green-400);
   }
 
@@ -33,15 +453,16 @@
   }
 }
 
+// ── Botón logout ─────────────────────────────────────────────────────────────
 .logout-button {
   --border-color: var(--ra-danger);
   --color: var(--ra-danger);
   --border-radius: var(--ra-radius-pill);
   --padding-top: 16px;
   --padding-bottom: 16px;
+  margin-top: 8px;
 
   font-family: var(--ra-font-body);
   font-weight: 600;
   text-transform: none;
-  margin-top: auto;
 }
