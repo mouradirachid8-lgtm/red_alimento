@@ -1,0 +1,102 @@
+<ion-content [fullscreen]="true" class="reset-content">
+  <div class="reset-container">
+
+    <header class="reset-header">
+      <span class="brand-small">RedAlimento</span>
+    </header>
+
+    <!-- Carga inicial mientras procesamos el token de la URL -->
+    <div class="loading-state" *ngIf="!sessionReady">
+      <ion-spinner name="dots"></ion-spinner>
+      <p>Validando enlace de recuperación...</p>
+    </div>
+
+    <!-- Enlace inválido o expirado -->
+    <ng-container *ngIf="sessionReady && invalidLink">
+      <section class="intro">
+        <h1 class="title">Link<br>caducado</h1>
+        <p class="subtitle">
+          Este enlace de recuperación ya no es válido o ha expirado.
+          Solicita uno nuevo para restablecer tu contraseña.
+        </p>
+      </section>
+
+      <ion-button
+        expand="block"
+        routerLink="/auth/recover"
+        class="send-button">
+        <ion-icon name="paper-plane-outline" slot="start" aria-hidden="true"></ion-icon>
+        Solicitar nuevo enlace
+      </ion-button>
+
+      <p class="back-link">
+        <a routerLink="/auth/login" class="link-signin">← Volver al login</a>
+      </p>
+    </ng-container>
+
+    <!-- Sesión válida: formulario para nueva contraseña -->
+    <ng-container *ngIf="sessionReady && !invalidLink">
+      <section class="intro">
+        <h1 class="title">Nueva<br>contraseña</h1>
+        <p class="subtitle">
+          Elige una nueva clave secreta para reactivar tu conexión con la red.
+        </p>
+      </section>
+
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" class="reset-form">
+
+        <div class="field">
+          <label class="field-label">NEW PASSWORD</label>
+          <ion-input
+            type="password"
+            autocomplete="new-password"
+            placeholder="Min. 6 characters"
+            formControlName="password"
+            class="custom-input">
+            <ion-icon name="lock-closed-outline" slot="end" aria-hidden="true"></ion-icon>
+          </ion-input>
+        </div>
+
+        <div class="field">
+          <label class="field-label">CONFIRM NEW PASSWORD</label>
+          <ion-input
+            type="password"
+            autocomplete="new-password"
+            placeholder="Repeat your password"
+            formControlName="confirmPassword"
+            class="custom-input">
+            <ion-icon name="lock-closed-outline" slot="end" aria-hidden="true"></ion-icon>
+          </ion-input>
+        </div>
+
+        <!-- Mensaje de mismatch -->
+        <ion-text
+          color="danger"
+          *ngIf="form.errors?.['passwordsMismatch'] && form.get('confirmPassword')?.touched"
+          class="error-message">
+          <p>Las contraseñas no coinciden.</p>
+        </ion-text>
+
+        <ion-text color="success" *ngIf="successMessage" class="success-message">
+          <p>{{ successMessage }}</p>
+        </ion-text>
+
+        <ion-text color="danger" *ngIf="errorMessage" class="error-message">
+          <p>{{ errorMessage }}</p>
+        </ion-text>
+
+        <ion-button
+          expand="block"
+          type="submit"
+          class="send-button"
+          [disabled]="loading">
+          <ion-icon name="checkmark-circle-outline" slot="start" aria-hidden="true"></ion-icon>
+          <span *ngIf="!loading">Update password</span>
+          <span *ngIf="loading">Updating...</span>
+        </ion-button>
+
+      </form>
+    </ng-container>
+
+  </div>
+</ion-content>
