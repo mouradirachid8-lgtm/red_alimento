@@ -2,11 +2,11 @@
   <ion-toolbar class="rich-header-toolbar">
     <div class="rich-header-content">
       <div class="rich-header-icon">
-        <ion-icon name="layers-outline"></ion-icon>
+        <ion-icon [name]="isReceptor ? 'car-outline' : (isPollinator ? 'bicycle-outline' : 'layers-outline')"></ion-icon>
       </div>
       <div class="rich-header-text">
-        <h1>Mis Lotes</h1>
-        <p>Gestiona tus donaciones</p>
+        <h1>{{ isReceptor ? 'En Camino' : (isPollinator ? 'En Curso' : 'Mis Lotes') }}</h1>
+        <p>{{ isReceptor ? 'Entregas hacia tus sedes' : (isPollinator ? 'Lotes que estás transportando' : 'Gestiona tus donaciones') }}</p>
       </div>
       <div class="rich-header-actions">
         <ion-button (click)="loadLots()" fill="clear" class="refresh-btn rich-header-btn">
@@ -23,10 +23,7 @@
         <ion-label>Activos</ion-label>
       </ion-segment-button>
       <ion-segment-button value="lost">
-        <ion-label>
-          Perdidos
-          <span *ngIf="lostCount > 0" class="custom-badge">{{ lostCount }}</span>
-        </ion-label>
+        <ion-label>Perdidos</ion-label>
       </ion-segment-button>
       <ion-segment-button value="all">
         <ion-label>Todos</ion-label>
@@ -58,15 +55,13 @@
 
     <!-- Empty state -->
     <div *ngIf="!isLoading && !error && filteredLots.length === 0" class="empty-container">
-      <ion-icon name="leaf-outline" class="empty-icon"></ion-icon>
-      <p class="empty-title">
-        <ng-container *ngIf="activeFilter === 'active'">No tienes lotes activos</ng-container>
-        <ng-container *ngIf="activeFilter === 'lost'">¡Sin lotes perdidos!</ng-container>
-        <ng-container *ngIf="activeFilter === 'all'">Aún no tienes lotes</ng-container>
-      </p>
-      <p class="empty-sub" *ngIf="activeFilter === 'lost'">
-        Todos tus lotes reclamados han sido completados a tiempo. ¡Buen trabajo! 🌿
-      </p>
+      <div class="empty-icon-wrap">
+        <ion-icon name="leaf-outline"></ion-icon>
+      </div>
+      <h2>{{ isReceptor ? 'Sin Entregas Pendientes' : (isPollinator ? 'No tienes lotes en curso' : 'Aún no hay lotes aquí') }}</h2>
+      <p *ngIf="isReceptor">No hay ningún lote en camino a tus sedes en este momento.</p>
+      <p *ngIf="isPollinator">Aún no has reclamado ningún lote para entregar. ¡Busca en el Bioma!</p>
+      <p *ngIf="isDonor">Anímate a compartir alimento y generar impacto en tu entorno.</p>
     </div>
 
     <!-- Lotes perdidos — banner informativo -->

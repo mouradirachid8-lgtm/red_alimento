@@ -52,6 +52,7 @@ export class BiomePage implements OnInit {
   }
 
   ionViewDidEnter() {
+    this.closePreview(); // Clear any stale selected lot state
     this.initMap();
     
     const savedLat = localStorage.getItem('userLat');
@@ -83,6 +84,8 @@ export class BiomePage implements OnInit {
       this.map.remove();
       this.map = undefined;
     }
+    this.userMarker = undefined;
+    this.lotMarkers = [];
     this.selectedLot = null;
   }
 

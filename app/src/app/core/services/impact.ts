@@ -67,7 +67,7 @@ export class ImpactService {
         if (!profile) {
           return of(this._buildDashboard(0, [], 'Usuario'));
         }
-        return this._fetchRealStats(profile.id, profile.name);
+        return this._fetchRealStats(profile.id, profile.name, profile.role || 'pollinator');
       }),
     );
   }
@@ -79,36 +79,80 @@ export class ImpactService {
    * Cuando Feature 4 cree la tabla, esto empezará a devolver datos reales.
    * Mientras tanto, captura el error y usa mock.
    */
-  private _fetchRealStats(userId: string, userName: string): Observable<ImpactDashboard> {
-    const query = this.supabase.client
-      .from('claims')
-      .select(`
-        id,
-        delivered_at,
-        lots ( name, weight_kg, category )
-      `)
-      .eq('pollinator_id', userId)
-      .not('delivered_at', 'is', null)
-      .order('delivered_at', { ascending: false })
-      .limit(20);
+  private _fetchRealStats(userId: string, userName: string, role: string): Observable<ImpactDashboard> {
+    let query: any;
+    
+    if (role === 'donor') {
+      // Donantes: Lotes creados que están entregados
+      query = this.supabase.client
+        .from('lots')
+        .select(`
+          id,
+          name,
+          weight_kg,
+          category,
+          updated_at
+        `)
+        .eq('donor_id', userId)
+        .eq('status', 'delivered')
+        .order('updated_at', { ascending: false })
+        .limit(20);
+    } else if (role === 'receptor') {
+      // Receptores: Entregas recibidas
+      query = this.supabase.client
+        .from('claims')
+        .select(`
+          id,
+          delivered_at,
+          lots ( name, weight_kg, category )
+        `)
+        .eq('receptor_id', userId)
+        .not('delivered_at', 'is', null)
+        .order('delivered_at', { ascending: false })
+        .limit(20);
+    } else {
+      // Polinizadores: Entregas realizadas
+      query = this.supabase.client
+        .from('claims')
+        .select(`
+          id,
+          delivered_at,
+          lots ( name, weight_kg, category )
+        `)
+        .eq('pollinator_id', userId)
+        .not('delivered_at', 'is', null)
+        .order('delivered_at', { ascending: false })
+        .limit(20);
+    }
 
     return from(query).pipe(
-      map(({ data, error }) => {
+      map(({ data, error }: any) => {
         if (error) {
-          // La tabla `claims` todavía no existe → usar mock con datos de ejemplo
-          console.warn('[ImpactService] tabla claims no disponible, usando mock:', error.message);
+          console.warn('[ImpactService] error al consultar datos reales:', error.message);
           return this._buildDashboard(0, [], userName);
         }
 
         const rows = (data ?? []) as any[];
-        const totalKg = rows.reduce((sum: number, r: any) => sum + (r.lots?.weight_kg ?? 0), 0);
+        let totalKg = 0;
+        let activity: ActivityItem[] = [];
 
-        const activity: ActivityItem[] = rows.slice(0, 5).map((r: any) => ({
-          type: 'delivery_completed' as const,
-          lot_name: r.lots?.name ?? 'Lote',
-          weight_kg: r.lots?.weight_kg ?? 0,
-          timestamp: r.delivered_at,
-        }));
+        if (role === 'donor') {
+          totalKg = rows.reduce((sum: number, r: any) => sum + (r.weight_kg ?? 0), 0);
+          activity = rows.slice(0, 5).map((r: any) => ({
+            type: 'delivery_completed' as const,
+            lot_name: r.name ?? 'Lote',
+            weight_kg: r.weight_kg ?? 0,
+            timestamp: r.updated_at,
+          }));
+        } else {
+          totalKg = rows.reduce((sum: number, r: any) => sum + (r.lots?.weight_kg ?? 0), 0);
+          activity = rows.slice(0, 5).map((r: any) => ({
+            type: 'delivery_completed' as const,
+            lot_name: r.lots?.name ?? 'Lote',
+            weight_kg: r.lots?.weight_kg ?? 0,
+            timestamp: r.delivered_at,
+          }));
+        }
 
         return this._buildDashboard(totalKg, activity, userName);
       }),

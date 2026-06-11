@@ -23,6 +23,8 @@ export class MyLotsPage implements OnInit {
   isLoading = true;
   error: string | null = null;
   isDonor = false;
+  isReceptor = false;
+  isPollinator = false;
 
   // Filter tab: 'active' | 'lost' | 'all'
   activeFilter: 'active' | 'lost' | 'all' = 'active';
@@ -34,10 +36,21 @@ export class MyLotsPage implements OnInit {
     private toastCtrl: ToastController,
   ) {}
 
-  async ngOnInit() {
-    const profile = await this.authService.getCurrentProfile().toPromise();
-    this.isDonor = profile?.role === 'donor';
-    await this.loadLots();
+  ngOnInit() {
+    this.authService.session$.subscribe(async (session) => {
+      if (session) {
+        const profile = await this.authService.getCurrentProfile().toPromise();
+        this.isDonor = profile?.role === 'donor';
+        this.isReceptor = profile?.role === 'receptor';
+        this.isPollinator = profile?.role === 'pollinator';
+        await this.loadLots();
+      } else {
+        this.isDonor = false;
+        this.isReceptor = false;
+        this.isPollinator = false;
+        this.lots = [];
+      }
+    });
   }
 
   async ionViewWillEnter() {

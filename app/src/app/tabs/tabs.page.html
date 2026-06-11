@@ -1,34 +1,52 @@
 <ion-tabs>
   <ion-tab-bar slot="bottom">
 
-    <ion-tab-button tab="biome" href="/tabs/biome">
+    <!-- Bioma (Pollinator) -->
+    <ion-tab-button *ngIf="isPollinator" tab="biome" href="/tabs/biome">
       <ion-icon name="location-outline"></ion-icon>
       <ion-label>Bioma</ion-label>
     </ion-tab-button>
 
-    <ion-tab-button *ngIf="!isDonor" tab="handshake" href="/tabs/handshake">
+    <!-- Handshake: Entregas (Pollinator) / Mi QR (Receptor) -->
+    <ion-tab-button *ngIf="isPollinator" tab="handshake" href="/tabs/handshake">
       <ion-icon name="scan-outline"></ion-icon>
       <ion-label>Entregas</ion-label>
     </ion-tab-button>
-
-    <ion-tab-button tab="impact" href="/tabs/impact">
-      <ion-icon name="bar-chart-outline"></ion-icon>
-      <ion-label>Impacto</ion-label>
+    <ion-tab-button *ngIf="isReceptor" tab="handshake" href="/tabs/handshake">
+      <ion-icon name="qr-code-outline"></ion-icon>
+      <ion-label>Mi QR</ion-label>
     </ion-tab-button>
 
-    <ion-tab-button tab="my-lots" href="/tabs/my-lots">
+    <!-- Mis Lotes (Donor) / En Camino (Receptor) / En Curso (Pollinator) -->
+    <ion-tab-button *ngIf="isDonor" tab="my-lots" href="/tabs/my-lots">
       <ion-icon name="layers-outline"></ion-icon>
       <ion-label>Mis Lotes</ion-label>
     </ion-tab-button>
+    <ion-tab-button *ngIf="isReceptor" tab="my-lots" href="/tabs/my-lots">
+      <ion-icon name="car-outline"></ion-icon>
+      <ion-label>En Camino</ion-label>
+    </ion-tab-button>
+    <ion-tab-button *ngIf="isPollinator" tab="my-lots" href="/tabs/my-lots">
+      <ion-icon name="bicycle-outline"></ion-icon>
+      <ion-label>En Curso</ion-label>
+    </ion-tab-button>
 
+    <!-- Sedes (Receptor) -->
     <ion-tab-button *ngIf="isReceptor" tab="ngo-locations" href="/tabs/ngo-locations">
       <ion-icon name="business-outline"></ion-icon>
       <ion-label>Sedes</ion-label>
     </ion-tab-button>
 
+    <!-- Crear (Donor) -->
     <ion-tab-button *ngIf="isDonor" tab="create" href="/tabs/create">
       <ion-icon name="add-outline"></ion-icon>
       <ion-label>Crear</ion-label>
+    </ion-tab-button>
+
+    <!-- Impacto (All) -->
+    <ion-tab-button tab="impact" href="/tabs/impact">
+      <ion-icon name="bar-chart-outline"></ion-icon>
+      <ion-label>Impacto</ion-label>
     </ion-tab-button>
 
   </ion-tab-bar>

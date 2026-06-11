@@ -10,18 +10,28 @@ import { AuthService } from '../core/services/auth';
 export class TabsPage implements OnInit {
   isDonor: boolean = false;
   isReceptor: boolean = false;
+  isPollinator: boolean = false;
 
   constructor(private authService: AuthService) {}
 
-  async ngOnInit() {
-    try {
-      const profile = await this.authService.getCurrentProfile().toPromise();
-      if (profile) {
-        this.isDonor = profile.role === 'donor';
-        this.isReceptor = profile.role === 'receptor';
+  ngOnInit() {
+    this.authService.session$.subscribe(async (session) => {
+      if (session) {
+        try {
+          const profile = await this.authService.getCurrentProfile().toPromise();
+          if (profile) {
+            this.isDonor = profile.role === 'donor';
+            this.isReceptor = profile.role === 'receptor';
+            this.isPollinator = profile.role === 'pollinator';
+          }
+        } catch (error) {
+          console.error('Error fetching user profile in TabsPage:', error);
+        }
+      } else {
+        this.isDonor = false;
+        this.isReceptor = false;
+        this.isPollinator = false;
       }
-    } catch (error) {
-      console.error('Error fetching user profile in TabsPage:', error);
-    }
+    });
   }
 }
