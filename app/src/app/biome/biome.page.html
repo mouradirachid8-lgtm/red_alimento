@@ -1,13 +1,13 @@
 <ion-header [translucent]="true">
   <ion-toolbar>
-    <ion-title>biome</ion-title>
+    <ion-title>Bioma</ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true">
   <ion-header collapse="condense">
     <ion-toolbar>
-      <ion-title size="large">biome</ion-title>
+      <ion-title size="large">Bioma</ion-title>
     </ion-toolbar>
   </ion-header>
   <div class="biome-top">
@@ -74,7 +74,7 @@
     <!-- Category tags -->
     <div class="preview-tags">
       <span *ngIf="selectedLot.status === 'claimed'" class="preview-tag active-order-tag">• Pedido Activo</span>
-      <span class="preview-tag">{{ selectedLot.category | titlecase }}</span>
+      <span class="preview-tag">{{ translateCategory(selectedLot.category) }}</span>
     </div>
 
     <!-- CTA button -->
@@ -84,7 +84,7 @@
     </button>
   </div>
 
-  <ion-fab vertical="bottom" horizontal="end" slot="fixed">
+  <ion-fab vertical="bottom" horizontal="end" slot="fixed" [class.preview-open]="selectedLot">
     <ion-fab-button (click)="recenter()">
       <ion-icon name="locate"></ion-icon>
     </ion-fab-button>

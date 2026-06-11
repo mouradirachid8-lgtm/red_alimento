@@ -1,24 +1,29 @@
-<ion-header>
-  <ion-toolbar color="success">
-    <ion-title>Mis Lotes</ion-title>
-    <ion-buttons slot="end">
-      <ion-button (click)="loadLots()">
-        <ion-icon slot="icon-only" name="refresh-outline"></ion-icon>
-      </ion-button>
-    </ion-buttons>
+<ion-header class="ion-no-border">
+  <ion-toolbar class="rich-header-toolbar">
+    <div class="rich-header-content">
+      <div class="rich-header-icon">
+        <ion-icon [name]="isReceptor ? 'car-outline' : (isPollinator ? 'bicycle-outline' : 'layers-outline')"></ion-icon>
+      </div>
+      <div class="rich-header-text">
+        <h1>{{ isReceptor ? 'En Camino' : (isPollinator ? 'En Curso' : 'Mis Lotes') }}</h1>
+        <p>{{ isReceptor ? 'Entregas hacia tus sedes' : (isPollinator ? 'Lotes que estás transportando' : 'Gestiona tus donaciones') }}</p>
+      </div>
+      <div class="rich-header-actions">
+        <ion-button (click)="loadLots()" fill="clear" class="refresh-btn rich-header-btn">
+          <ion-icon slot="icon-only" name="refresh-outline"></ion-icon>
+        </ion-button>
+      </div>
+    </div>
   </ion-toolbar>
 
   <!-- Filter segment -->
-  <ion-toolbar color="success">
-    <ion-segment [(ngModel)]="activeFilter" color="light">
+  <ion-toolbar class="segment-toolbar">
+    <ion-segment [(ngModel)]="activeFilter" mode="ios" class="custom-segment">
       <ion-segment-button value="active">
         <ion-label>Activos</ion-label>
       </ion-segment-button>
       <ion-segment-button value="lost">
-        <ion-label>
-          Perdidos
-          <ion-badge *ngIf="lostCount > 0" color="danger">{{ lostCount }}</ion-badge>
-        </ion-label>
+        <ion-label>Perdidos</ion-label>
       </ion-segment-button>
       <ion-segment-button value="all">
         <ion-label>Todos</ion-label>
@@ -32,104 +37,99 @@
     <ion-refresher-content></ion-refresher-content>
   </ion-refresher>
 
-  <!-- Loading -->
-  <div *ngIf="isLoading" class="loading-container">
-    <ion-spinner name="crescent" color="success"></ion-spinner>
-    <p>Cargando lotes...</p>
-  </div>
+  <div class="page-wrapper">
+    <!-- Loading -->
+    <div *ngIf="isLoading" class="loading-container">
+      <ion-spinner name="crescent" color="success"></ion-spinner>
+      <p>Cargando lotes...</p>
+    </div>
 
-  <!-- Error -->
-  <div *ngIf="!isLoading && error" class="error-container">
-    <ion-icon name="alert-circle-outline" class="error-icon"></ion-icon>
-    <p>{{ error }}</p>
-    <ion-button fill="outline" color="success" (click)="loadLots()">
-      Reintentar
-    </ion-button>
-  </div>
+    <!-- Error -->
+    <div *ngIf="!isLoading && error" class="error-container">
+      <ion-icon name="alert-circle-outline" class="error-icon"></ion-icon>
+      <p>{{ error }}</p>
+      <ion-button class="retry-btn" (click)="loadLots()">
+        Reintentar
+      </ion-button>
+    </div>
 
-  <!-- Empty state -->
-  <div *ngIf="!isLoading && !error && filteredLots.length === 0" class="empty-container">
-    <ion-icon name="leaf-outline" class="empty-icon"></ion-icon>
-    <p class="empty-title">
-      <ng-container *ngIf="activeFilter === 'active'">No tienes lotes activos</ng-container>
-      <ng-container *ngIf="activeFilter === 'lost'">¡Sin lotes perdidos!</ng-container>
-      <ng-container *ngIf="activeFilter === 'all'">Aún no tienes lotes</ng-container>
-    </p>
-    <p class="empty-sub" *ngIf="activeFilter === 'lost'">
-      Todos tus lotes reclamados han sido completados a tiempo. ¡Buen trabajo! 🌿
-    </p>
-  </div>
+    <!-- Empty state -->
+    <div *ngIf="!isLoading && !error && filteredLots.length === 0" class="empty-container">
+      <div class="empty-icon-wrap">
+        <ion-icon name="leaf-outline"></ion-icon>
+      </div>
+      <h2>{{ isReceptor ? 'Sin Entregas Pendientes' : (isPollinator ? 'No tienes lotes en curso' : 'Aún no hay lotes aquí') }}</h2>
+      <p *ngIf="isReceptor">No hay ningún lote en camino a tus sedes en este momento.</p>
+      <p *ngIf="isPollinator">Aún no has reclamado ningún lote para entregar. ¡Busca en el Bioma!</p>
+      <p *ngIf="isDonor">Anímate a compartir alimento y generar impacto en tu entorno.</p>
+    </div>
 
-  <!-- Lotes perdidos — banner informativo -->
-  <div *ngIf="activeFilter === 'lost' && !isLoading && filteredLots.length > 0" class="lost-banner">
-    <ion-icon name="information-circle-outline"></ion-icon>
-    <span>
-      Los lotes marcados como <strong>Perdido</strong> expiraron con una reclamación activa pero sin entrega confirmada.
-      Los <strong>Expirados</strong> caducaron antes de ser reclamados.
-    </span>
-  </div>
+    <!-- Lotes perdidos — banner informativo -->
+    <div *ngIf="activeFilter === 'lost' && !isLoading && filteredLots.length > 0" class="lost-banner">
+      <ion-icon name="information-circle-outline"></ion-icon>
+      <span>
+        Los lotes marcados como <strong>Perdido</strong> expiraron con una reclamación activa pero sin entrega confirmada.
+        Los <strong>Expirados</strong> caducaron antes de ser reclamados.
+      </span>
+    </div>
 
-  <!-- List -->
-  <ion-list *ngIf="!isLoading && !error && filteredLots.length > 0" lines="none" class="lots-list">
-    <ion-item-sliding *ngFor="let lot of filteredLots" class="lot-item-sliding">
+    <!-- List -->
+    <ion-list *ngIf="!isLoading && !error && filteredLots.length > 0" lines="none" class="lots-list">
+      <ion-item-sliding *ngFor="let lot of filteredLots" class="lot-item-sliding">
 
-      <!-- Swipe-to-cancel (if cancellable) -->
-      <ion-item-options side="end" *ngIf="canCancel(lot)">
-        <ion-item-option color="danger" (click)="onCancelTap(lot)" expandable>
-          <ion-icon slot="icon-only" name="close-circle-outline"></ion-icon>
-        </ion-item-option>
-      </ion-item-options>
+        <!-- Swipe-to-cancel (if cancellable) -->
+        <ion-item-options side="end" *ngIf="canCancel(lot)">
+          <ion-item-option class="swipe-cancel-btn" (click)="onCancelTap(lot)" expandable>
+            <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+          </ion-item-option>
+        </ion-item-options>
 
-      <ion-item class="lot-card" (click)="goToDetail(lot)" button detail="false">
-        <div class="lot-card-inner">
+        <ion-item class="lot-card" (click)="goToDetail(lot)" button detail="false">
+          <div class="lot-card-inner">
 
-          <!-- Status badge -->
-          <div class="lot-status-row">
-            <ion-badge [color]="statusColor(lot.status)" class="status-badge">
-              <ion-icon [name]="statusIcon(lot.status)"></ion-icon>
-              {{ statusLabel(lot.status) }}
-            </ion-badge>
+            <!-- Status badge -->
+            <div class="lot-status-row">
+              <span class="status-badge" [ngClass]="'status-' + lot.status">
+                <ion-icon [name]="statusIcon(lot.status)"></ion-icon>
+                {{ statusLabel(lot.status) }}
+              </span>
 
-            <span class="lot-date">{{ lot.created_at | date:'dd/MM/yy' }}</span>
+              <span class="lot-date">{{ lot.created_at | date:'dd/MM/yy' }}</span>
+            </div>
+
+            <!-- Lot name + description -->
+            <div class="lot-name">{{ lot.name }}</div>
+            <div class="lot-desc">{{ lot.description || 'Sin descripción' }}</div>
+
+            <!-- Metadata chips -->
+            <div class="lot-chips">
+              <span class="chip">
+                <ion-icon name="cube-outline"></ion-icon>
+                {{ lot.weight_kg }} kg
+              </span>
+              <span class="chip">
+                <ion-icon name="pricetag-outline"></ion-icon>
+                {{ translateCategory(lot.category) }}
+              </span>
+              <span class="chip expiry-chip" *ngIf="lot.status === 'available' || lot.status === 'claimed'">
+                <ion-icon name="time-outline"></ion-icon>
+                Caduca: {{ lot.expires_at | date:'dd/MM HH:mm' }}
+              </span>
+            </div>
+
+            <!-- Cancel button (tap, not only swipe) -->
+            <div class="lot-actions" *ngIf="canCancel(lot)" (click)="$event.stopPropagation()">
+              <button class="action-btn cancel-btn" (click)="onCancelTap(lot)">
+                Cancelar
+              </button>
+            </div>
           </div>
+        </ion-item>
 
-          <!-- Lot name + description -->
-          <div class="lot-name">{{ lot.name }}</div>
-          <div class="lot-desc">{{ lot.description || 'Sin descripción' }}</div>
+      </ion-item-sliding>
+    </ion-list>
 
-          <!-- Metadata chips -->
-          <div class="lot-chips">
-            <span class="chip">
-              <ion-icon name="cube-outline"></ion-icon>
-              {{ lot.weight_kg }} kg
-            </span>
-            <span class="chip">
-              <ion-icon name="pricetag-outline"></ion-icon>
-              {{ lot.category | titlecase }}
-            </span>
-            <span class="chip" *ngIf="lot.status === 'available' || lot.status === 'claimed'">
-              <ion-icon name="time-outline"></ion-icon>
-              Caduca: {{ lot.expires_at | date:'dd/MM HH:mm' }}
-            </span>
-          </div>
-
-          <!-- Cancel button (tap, not only swipe) -->
-          <div class="lot-actions" *ngIf="canCancel(lot)" (click)="$event.stopPropagation()">
-            <ion-button
-              fill="outline"
-              color="danger"
-              size="small"
-              (click)="onCancelTap(lot)">
-              <ion-icon slot="start" name="close-outline"></ion-icon>
-              Cancelar
-            </ion-button>
-          </div>
-        </div>
-      </ion-item>
-
-    </ion-item-sliding>
-  </ion-list>
-
-  <!-- Bottom spacer for tabs -->
-  <div style="height: 24px;"></div>
+    <!-- Bottom spacer for tabs -->
+    <div style="height: 40px;"></div>
+  </div>
 </ion-content>

@@ -5,7 +5,7 @@ import { GeolocationService } from 'src/app/core/services/geolocation';
 import { geocode, GeocodeResult, reverseGeocode } from 'src/app/core/services/geocoding';
 import { AlertController } from '@ionic/angular';
 import { LotsService } from 'src/app/core/services/lots';
-import { Lot } from 'src/app/models';
+import { Lot, CATEGORY_MAP } from 'src/app/models';
 import { SupabaseService } from 'src/app/core/services/supabase';
 
 @Component({
@@ -29,6 +29,10 @@ export class BiomePage implements OnInit {
 
   ngOnInit() { }
 
+  translateCategory(category: string): string {
+    return CATEGORY_MAP[category] || category;
+  }
+
   constructor(
     private geo: GeolocationService,
     private alertCtrl: AlertController,
@@ -48,9 +52,29 @@ export class BiomePage implements OnInit {
   }
 
   ionViewDidEnter() {
+    this.closePreview(); // Clear any stale selected lot state
     this.initMap();
-    // Ask user if they want to share location
-    this.askForLocationPermission();
+    
+    const savedLat = localStorage.getItem('userLat');
+    const savedLng = localStorage.getItem('userLng');
+    
+    if (savedLat && savedLng) {
+      const lat = parseFloat(savedLat);
+      const lng = parseFloat(savedLng);
+      setTimeout(() => {
+        try { this.map?.invalidateSize(); } catch (err) { console.warn('invalidateSize failed', err); }
+        try {
+          this.map?.setView([lat, lng], 15);
+          this.addUserMarker(lat, lng);
+          try { this.userMarker?.openPopup(); } catch { }
+          void this.loadLotsAround(lat, lng, this.radiusKm);
+        } catch (err) { console.warn('setView/addMarker failed', err); }
+      }, 150);
+    } else {
+      // Ask user if they want to share location
+      this.askForLocationPermission();
+    }
+    
     // Leaflet needs to recalculate size when container is visible
     setTimeout(() => { try { this.map?.invalidateSize(); } catch { } }, 250);
   }
@@ -60,6 +84,8 @@ export class BiomePage implements OnInit {
       this.map.remove();
       this.map = undefined;
     }
+    this.userMarker = undefined;
+    this.lotMarkers = [];
     this.selectedLot = null;
   }
 
@@ -89,6 +115,8 @@ export class BiomePage implements OnInit {
               try {
                 const pos = await this.geo.getCurrentPosition();
                 console.log('Geolocation position:', pos);
+                localStorage.setItem('userLat', pos.lat.toString());
+                localStorage.setItem('userLng', pos.lng.toString());
                 if (this.map) {
                   setTimeout(() => {
                     try { this.map?.invalidateSize(); } catch (err) { console.warn('invalidateSize failed', err); }
@@ -301,6 +329,8 @@ export class BiomePage implements OnInit {
     if (!this.map) return;
     try {
       const pos = await this.geo.getCurrentPosition();
+      localStorage.setItem('userLat', pos.lat.toString());
+      localStorage.setItem('userLng', pos.lng.toString());
       setTimeout(() => {
         try { this.map?.invalidateSize(); } catch (err) { console.warn('invalidateSize failed', err); }
         try { this.map?.setView([pos.lat, pos.lng], 15); } catch (err) { console.warn('setView failed', err); }
@@ -358,7 +388,9 @@ export class BiomePage implements OnInit {
               const lat = parseFloat(numericMatch[1]);
               const lng = parseFloat(numericMatch[2]);
               if (!isNaN(lat) && !isNaN(lng)) {
-                try { this.map?.setView([lat, lng], 15); this.addUserMarker(lat, lng); void this.loadLotsAround(lat, lng, this.radiusKm); } catch (e) { console.warn('manual setView failed', e); }
+                localStorage.setItem('userLat', lat.toString());
+                localStorage.setItem('userLng', lng.toString());
+                try { this.map?.setView([lat, lng], 15); this.addUserMarker(lat, lng); try { this.userMarker?.openPopup(); } catch { } void this.loadLotsAround(lat, lng, this.radiusKm); } catch (e) { console.warn('manual setView failed', e); }
               }
               return;
             }
@@ -366,7 +398,9 @@ export class BiomePage implements OnInit {
             try {
               const res = await geocode(raw);
               if (res) {
-                try { this.map?.setView([res.lat, res.lng], 13); this.addUserMarker(res.lat, res.lng); void this.loadLotsAround(res.lat, res.lng, this.radiusKm); } catch (e) { console.warn('geocode setView failed', e); }
+                localStorage.setItem('userLat', res.lat.toString());
+                localStorage.setItem('userLng', res.lng.toString());
+                try { this.map?.setView([res.lat, res.lng], 13); this.addUserMarker(res.lat, res.lng); try { this.userMarker?.openPopup(); } catch { } void this.loadLotsAround(res.lat, res.lng, this.radiusKm); } catch (e) { console.warn('geocode setView failed', e); }
                 return;
               } else {
                 const fail = await this.alertCtrl.create({ header: 'No encontrado', message: 'No se ha encontrado la ubicación. Inténtalo de nuevo.', backdropDismiss: false, buttons: [{ text: 'OK', handler: () => this.promptForCoords() }] });

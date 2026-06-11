@@ -30,6 +30,13 @@ ion-content,
   /* allow clicks to pass to map except controls */
 }
 
+@media (min-width: 768px) {
+  .biome-top {
+    left: 32px;
+    right: 32px;
+  }
+}
+
 /* Hide the internal toolbar-content for this page to avoid it overlapping the map */
 :host ::ng-deep ion-toolbar .toolbar-content {
   display: none !important;
@@ -55,6 +62,13 @@ ion-content,
 :host ::ng-deep .leaflet-bottom.leaflet-left {
   left: auto !important;
   right: 12px !important;
+}
+
+@media (min-width: 768px) {
+  :host ::ng-deep .leaflet-top.leaflet-left,
+  :host ::ng-deep .leaflet-bottom.leaflet-left {
+    right: 32px !important;
+  }
 }
 
 :host ::ng-deep .leaflet-top.leaflet-right {
@@ -183,17 +197,20 @@ ion-content,
 .lot-preview-card {
   position: fixed;
   bottom: -110%;
-  left: 0;
-  right: 0;
+  left: 16px;
+  right: 16px;
+  max-width: 500px;
+  margin: 0 auto;
   z-index: 1000;
   background: #ffffff;
-  border-radius: 28px 28px 0 0;
-  box-shadow: 0 -12px 48px rgba(0, 0, 0, 0.18);
-  padding: 8px 20px 44px;
+  border-radius: 28px;
+  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.18);
+  padding: 12px 20px 24px;
   transition: bottom 0.35s cubic-bezier(0.34, 1.05, 0.64, 1);
 
   &.visible {
-    bottom: 0;
+    /* Set a bottom margin so it floats above the edge or tab bar */
+    bottom: 16px;
   }
 }
 
@@ -370,4 +387,21 @@ ion-content,
 
 .cta-chevron {
   font-size: 18px;
+}
+
+/* FAB Adjustments */
+ion-fab {
+  transition: transform 0.35s cubic-bezier(0.34, 1.05, 0.64, 1) !important;
+  
+  &.preview-open {
+    /* Push the FAB up more so it doesn't overlap with the taller lot preview card */
+    transform: translateY(-360px) !important;
+  }
+}
+
+@media (min-width: 768px) {
+  ion-fab[horizontal="end"] {
+    /* Move the FAB 16px further left (Ionic default is 16px, this makes it 32px from the edge) */
+    margin-right: 16px; 
+  }
 }

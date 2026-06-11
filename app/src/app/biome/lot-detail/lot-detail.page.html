@@ -12,7 +12,8 @@
   </div>
 
   <!-- Content -->
-  <div *ngIf="!isLoading && !error && lot" class="detail-page">
+  <div *ngIf="!isLoading && !error && lot" class="detail-container">
+    <div class="detail-page">
 
     <!-- Header sticky -->
     <div class="detail-header">
@@ -54,7 +55,7 @@
     </div>
 
     <!-- Expiry card -->
-    <div class="expiry-card">
+    <div class="expiry-card" *ngIf="lot.status !== 'delivered'">
       <ion-icon name="time-outline" class="expiry-icon"></ion-icon>
       <div>
         <div class="expiry-label">Tiempo hasta caducidad</div>
@@ -66,7 +67,7 @@
     <div class="section">
       <div class="section-title">Categorías</div>
       <div class="tags-row">
-        <span class="tag">{{ lot.category | titlecase }}</span>
+        <span class="tag">{{ translateCategory(lot.category) }}</span>
       </div>
     </div>
 
@@ -85,19 +86,19 @@
     </div>
 
     <!-- Bottom spacer for the floating slider -->
-    <div style="height: 120px;"></div>
+    <div class="mobile-spacer" style="height: 180px;"></div>
   </div>
 
   <!-- Floating bottom action area -->
-  <div *ngIf="!isLoading && !error && lot" class="bottom-action">
+  <div class="bottom-action">
 
     <!-- Already claimed by current user: slider to cancel (visual-only) -->
-    <div *ngIf="claimed" class="slider-container" [class.claiming]="isClaiming">
-      <div class="slider-track cancel-track" #sliderTrack (touchstart)="onSliderTouchStart($event)"
+    <div *ngIf="claimed && lot.status !== 'delivered'" class="slider-container" [class.claiming]="isClaiming">
+      <div class="slider-track cancel-track" #sliderTrack [class.dragging]="sliderDragging" (touchstart)="onSliderTouchStart($event)"
         (touchmove)="onSliderTouchMove($event)" (touchend)="onSliderTouchEnd($event)"
         (mousedown)="onSliderMouseDown($event)">
         <div class="slider-fill" [style.width.px]="sliderFill"></div>
-        <div class="slider-thumb cancel-thumb" [style.left.px]="sliderPos" #sliderThumb>
+        <div class="slider-thumb cancel-thumb" [style.left.px]="sliderPos + 12" #sliderThumb>
           <ion-icon name="chevron-forward-outline"></ion-icon>
         </div>
         <span class="slider-label">Desliza para cancelar →</span>
@@ -105,13 +106,19 @@
       <div class="slider-hint">Desliza el botón completamente para confirmar la cancelación del pedido</div>
     </div>
 
+    <!-- Already delivered by current user -->
+    <div *ngIf="claimed && lot.status === 'delivered'" class="already-claimed">
+      <ion-icon name="checkmark-circle-outline"></ion-icon>
+      Tú completaste este pedido
+    </div>
+
     <!-- Slider to claim -->
-    <div *ngIf="!claimed && lot.status === 'available'" class="slider-container" [class.claiming]="isClaiming">
-      <div class="slider-track" #sliderTrack (touchstart)="onSliderTouchStart($event)"
+    <div *ngIf="!claimed && lot.status === 'available' && !isOwner" class="slider-container" [class.claiming]="isClaiming">
+      <div class="slider-track" #sliderTrack [class.dragging]="sliderDragging" (touchstart)="onSliderTouchStart($event)"
         (touchmove)="onSliderTouchMove($event)" (touchend)="onSliderTouchEnd($event)"
         (mousedown)="onSliderMouseDown($event)">
         <div class="slider-fill" [style.width.px]="sliderFill"></div>
-        <div class="slider-thumb" [style.left.px]="sliderPos" #sliderThumb>
+        <div class="slider-thumb" [style.left.px]="sliderPos + 12" #sliderThumb>
           <ion-icon name="chevron-forward-outline"></ion-icon>
         </div>
         <span class="slider-label">Desliza para reclamar →</span>
@@ -120,10 +127,17 @@
     </div>
 
     <!-- Already claimed by someone else -->
-    <div *ngIf="!claimed && lot.status !== 'available'" class="already-claimed">
-      <ion-icon name="lock-closed-outline"></ion-icon>
-      Este lote ya ha sido reclamado
+    <div *ngIf="!claimed && lot.status !== 'available' && !isOwner" class="already-claimed">
+      <ion-icon [name]="lot.status === 'delivered' ? 'checkmark-done-outline' : 'lock-closed-outline'"></ion-icon>
+      {{ lot.status === 'delivered' ? 'Este lote ya ha sido entregado' : 'Este lote ya ha sido reclamado' }}
     </div>
+
+    <!-- Owner info -->
+    <div *ngIf="!claimed && isOwner" class="already-claimed" style="background: var(--surface-hover); color: var(--text-secondary);">
+      <ion-icon name="information-circle-outline"></ion-icon>
+      Este es tu propio lote. Puedes cancelarlo o ver su estado desde la pestaña Mis Lotes.
+    </div>
+  </div>
   </div>
 
 </ion-content>

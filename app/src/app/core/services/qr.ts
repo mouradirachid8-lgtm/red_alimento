@@ -70,10 +70,10 @@ export class QRService {
       throw new Error('No hay usuario autenticado');
     }
 
-    // Consulta las reclamaciones activas del pollinator e incluye los detalles del lote
+    // Consulta las reclamaciones activas del pollinator e incluye los detalles del lote y el destino
     const { data, error } = await this.supabase.client
       .from('claims')
-      .select('*, lots(*)')
+      .select('*, lots(*), ngo_locations(*)')
       .eq('pollinator_id', userData.user.id)
       .is('delivered_at', null)
       .is('cancelled_at', null);

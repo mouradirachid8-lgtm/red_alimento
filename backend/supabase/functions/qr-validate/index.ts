@@ -112,11 +112,13 @@ serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
     )
 
-    // Buscar la reclamación asociada a este lote
+    // Buscar la reclamación activa asociada a este lote
     const { data: claim, error: claimError } = await supabaseAdmin
       .from("claims")
       .select("*")
       .eq("lot_id", lot_id)
+      .is("cancelled_at", null)
+      .is("delivered_at", null)
       .single()
 
     if (claimError || !claim) {

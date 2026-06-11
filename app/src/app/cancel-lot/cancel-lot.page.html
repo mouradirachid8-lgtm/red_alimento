@@ -43,7 +43,8 @@
     <div class="info-box">
       <p class="info-title">Información importante</p>
       <ul>
-        <li>El lote quedará disponible para otros usuarios</li>
+        <li *ngIf="!isDonor">El lote quedará disponible para otros usuarios</li>
+        <li *ngIf="isDonor">El lote será retirado definitivamente de la aplicación</li>
         <li>No habrá penalización por esta cancelación</li>
         <li>Recibirás una notificación de confirmación</li>
       </ul>
@@ -74,7 +75,8 @@
 
     <div class="success-note">
       <ion-icon name="ellipse-outline"></ion-icon>
-      El lote estará disponible nuevamente para otros usuarios
+      <span *ngIf="!isDonor">El lote estará disponible nuevamente para otros usuarios</span>
+      <span *ngIf="isDonor">El lote ha sido retirado definitivamente</span>
     </div>
 
     <button class="btn-confirm" (click)="goHome()">Volver al inicio</button>

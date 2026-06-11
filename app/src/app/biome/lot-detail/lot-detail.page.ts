@@ -1,9 +1,11 @@
 import { Component, OnInit, ViewChild, ElementRef, NgZone } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { ToastController } from '@ionic/angular';
+import { NavController, ToastController, ModalController } from '@ionic/angular';
 import { LotsService } from 'src/app/core/services/lots';
 import { AuthService } from 'src/app/core/services/auth';
-import { Lot } from 'src/app/models';
+import { Lot, CATEGORY_MAP } from 'src/app/models';
+import { geocode, GeocodeResult } from 'src/app/core/services/geocoding';
+import { SelectReceptorModalComponent } from './select-receptor-modal/select-receptor-modal.component';
 
 @Component({
   selector: 'app-lot-detail',
@@ -19,13 +21,14 @@ export class LotDetailPage implements OnInit {
   error: string | null = null;
   isClaiming = false;
   claimed = false;
+  isOwner = false;
   donorName = 'Logística Simbiótica';
 
   // Slider state
   sliderPos = 0;
   sliderFill = 0;
+  public sliderDragging = false;
   private sliderStartX = 0;
-  private sliderDragging = false;
   private sliderTrackWidth = 0;
   private readonly THUMB_SIZE = 60; // px (44px thumb + 8px each side padding)
   private readonly CLAIM_THRESHOLD = 0.85; // 85% of track width
@@ -33,6 +36,7 @@ export class LotDetailPage implements OnInit {
   // Coordenadas del usuario (pasadas como query params desde BiomePage)
   private userLat?: number;
   private userLng?: number;
+  private lotGeo: GeocodeResult | null = null;
 
   constructor(
     private route: ActivatedRoute,
@@ -40,13 +44,15 @@ export class LotDetailPage implements OnInit {
     private lotsService: LotsService,
     private authService: AuthService,
     private toastCtrl: ToastController,
-    private ngZone: NgZone
+    private ngZone: NgZone,
+    private navCtrl: NavController,
+    private modalCtrl: ModalController
   ) { }
 
-  ngOnInit() {
+  ionViewWillEnter() {
     const id = this.route.snapshot.paramMap.get('id');
-    const lat = this.route.snapshot.queryParamMap.get('lat');
-    const lng = this.route.snapshot.queryParamMap.get('lng');
+    const lat = this.route.snapshot.queryParamMap.get('lat') || localStorage.getItem('userLat');
+    const lng = this.route.snapshot.queryParamMap.get('lng') || localStorage.getItem('userLng');
     if (lat) this.userLat = parseFloat(lat);
     if (lng) this.userLng = parseFloat(lng);
 
@@ -58,22 +64,46 @@ export class LotDetailPage implements OnInit {
     this.loadLot(id);
   }
 
+  ngOnInit() {}
+
+  translateCategory(category: string): string {
+    return CATEGORY_MAP[category] || category;
+  }
+
   private async loadLot(id: string) {
     try {
       this.lot = await this.lotsService.getLotById(id);
 
+      const profile = await this.authService.getCurrentProfile().toPromise();
+      if (profile && profile.id === this.lot.donor_id) {
+        this.isOwner = true;
+      }
+
       // Check if already claimed by looking at the claims table
-      if (this.lot.status === 'claimed') {
+      if (this.lot.status === 'claimed' || this.lot.status === 'delivered') {
         const claim = await this.lotsService.getClaimForLot(id);
         if (claim) {
           // Get current user to check if they are the claimer
-          const { data: userData } = await (this.lotsService as any).supabase.client.auth.getUser();
-          const uid = userData?.user?.id;
-          if (uid && (claim.pollinator_id === uid || claim.receptor_id === uid)) {
+          if (profile && (claim.pollinator_id === profile.id || claim.receptor_id === profile.id)) {
             this.claimed = true;
           }
         }
       }
+
+      // Obtener coords del lote para distancia
+      try {
+        const raw = localStorage.getItem('geocodeCacheV2');
+        let cache = raw ? JSON.parse(raw) : {};
+        const addr = this.lot.address.trim();
+        this.lotGeo = cache[addr];
+        if (!this.lotGeo) {
+          this.lotGeo = await geocode(addr);
+          if (this.lotGeo) {
+            cache[addr] = this.lotGeo;
+            localStorage.setItem('geocodeCacheV2', JSON.stringify(cache));
+          }
+        }
+      } catch (e) { console.warn('Geocode lot error', e); }
     } catch (e: any) {
       this.error = 'No se pudo cargar el lote. Inténtalo de nuevo.';
       console.error('loadLot error', e);
@@ -114,14 +144,30 @@ export class LotDetailPage implements OnInit {
   }
 
   get distanceLabel(): string {
-    if (this.userLat == null || this.userLng == null || !this.lot) return '—';
+    if (this.userLat == null || this.userLng == null || !this.lot || !this.lotGeo) return '—';
     // Distance is calculated in BiomePage but we receive it via query param as label
     const d = this.route.snapshot.queryParamMap.get('dist');
-    return d || '—';
+    if (d) return d;
+
+    const R = 6371; // km
+    const lat1 = this.userLat;
+    const lon1 = this.userLng;
+    const lat2 = this.lotGeo.lat;
+    const lon2 = this.lotGeo.lng;
+
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLon = (lon2 - lon1) * Math.PI / 180;
+    const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+      Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    const distKm = R * c;
+
+    return distKm < 1 ? `${Math.round(distKm * 1000)}m` : `${distKm.toFixed(1)}km`;
   }
 
   goBack() {
-    this.router.navigate(['/tabs/biome']);
+    this.navCtrl.back();
   }
 
   // ── Slider: Touch events ──
@@ -211,10 +257,50 @@ export class LotDetailPage implements OnInit {
 
   private async doClaim() {
     if (!this.lot || this.isClaiming) return;
+
+    // Verificar el rol del usuario
+    const { data: userData } = await (this.lotsService as any).supabase.client.auth.getUser();
+    const uid = userData?.user?.id;
+    let ngoLocationId: string | undefined = undefined;
+
+    if (uid) {
+      const { data: profile } = await (this.lotsService as any).supabase.client
+        .from('profiles')
+        .select('role')
+        .eq('id', uid)
+        .single();
+        
+      // Si es polinizador, necesita seleccionar una ONG destino
+      if (profile?.role !== 'receptor' && profile?.role !== 'donor') {
+        const modal = await this.modalCtrl.create({
+          component: SelectReceptorModalComponent,
+          componentProps: {
+            userLat: this.userLat || 40.4168, // Default Madrid si no hay coords
+            userLng: this.userLng || -3.7038
+          },
+          breakpoints: [0, 0.6, 0.9],
+          initialBreakpoint: 0.6,
+          cssClass: 'receptor-modal'
+        });
+
+        await modal.present();
+
+        const { data } = await modal.onWillDismiss();
+        if (data && data.selectedLocation) {
+          ngoLocationId = data.selectedLocation.id;
+        } else {
+          // El usuario canceló la selección, restauramos el slider
+          this.sliderPos = 0;
+          this.sliderFill = 0;
+          return;
+        }
+      }
+    }
+
     this.isClaiming = true;
 
     try {
-      await this.lotsService.claimLot(this.lot.id);
+      await this.lotsService.claimLot(this.lot.id, ngoLocationId);
       this.lot.status = 'claimed';
       this.claimed = true;
       this.sliderPos = 0;
@@ -223,8 +309,8 @@ export class LotDetailPage implements OnInit {
       const toast = await this.toastCtrl.create({
         message: '¡Lote reclamado! ✓',
         duration: 2500,
-        color: 'success',
-        position: 'bottom',
+        position: 'top',
+        cssClass: 'premium-toast success-toast',
       });
       await toast.present();
     } catch (e: any) {
@@ -232,8 +318,8 @@ export class LotDetailPage implements OnInit {
       const toast = await this.toastCtrl.create({
         message: 'Error al reclamar el lote. Inténtalo de nuevo.',
         duration: 3000,
-        color: 'danger',
-        position: 'bottom',
+        position: 'top',
+        cssClass: 'premium-toast error-toast',
       });
       await toast.present();
       // Snap slider back

@@ -11,9 +11,9 @@
 
     <!-- Título y subtítulo -->
     <section class="intro">
-      <h1 class="title">Join the<br>Symbiosis</h1>
+      <h1 class="title">Únete a la<br>Simbiosis</h1>
       <p class="subtitle">
-        Choose your role in the network and start nurturing the local food cycle.
+        Elige tu rol en la red y empieza a nutrir el ciclo de alimentos local.
       </p>
     </section>
 
@@ -44,47 +44,47 @@
 
       <!-- Detalles -->
       <section class="details-section">
-        <h2 class="details-title">Germination Details</h2>
+        <h2 class="details-title">Detalles de Registro</h2>
 
         <div class="field">
-          <label class="field-label">NAME</label>
+          <label class="field-label">NOMBRE</label>
           <ion-input
             type="text"
             autocomplete="name"
-            placeholder="Your entity or name"
+            placeholder="Tu entidad o nombre"
             formControlName="name"
             class="custom-input">
           </ion-input>
         </div>
 
         <div class="field">
-          <label class="field-label">LOCATION</label>
+          <label class="field-label">UBICACIÓN</label>
           <ion-input
             type="text"
-            placeholder="City or Neighborhood"
+            placeholder="Ciudad o Barrio"
             formControlName="location"
             class="custom-input">
           </ion-input>
         </div>
 
         <div class="field">
-          <label class="field-label">BIO-IDENTIFIER</label>
+          <label class="field-label">CORREO ELECTRÓNICO</label>
           <ion-input
             type="email"
             inputmode="email"
             autocomplete="email"
-            placeholder="email@ecosystem.com"
+            placeholder="email@ecosistema.com"
             formControlName="email"
             class="custom-input">
           </ion-input>
         </div>
 
         <div class="field">
-          <label class="field-label">SECRET SPORE (PASSWORD)</label>
+          <label class="field-label">CONTRASEÑA</label>
           <ion-input
             type="password"
             autocomplete="new-password"
-            placeholder="Min. 6 characters"
+            placeholder="Mín. 6 caracteres"
             formControlName="password"
             class="custom-input">
           </ion-input>
@@ -93,10 +93,10 @@
 
       <!-- Términos -->
       <p class="terms">
-        By germinating, you agree to our
-        <a href="#" class="terms-link">Symbiosis Terms</a>
-        and acknowledge our
-        <a href="#" class="terms-link">Data Nutrients Policy</a>.
+        Al registrarte, aceptas nuestros
+        <a href="#" class="terms-link">Términos de la Red</a>
+        y nuestra
+        <a href="#" class="terms-link">Política de Datos</a>.
       </p>
 
       <!-- Error -->
@@ -110,15 +110,15 @@
         type="submit"
         class="germinate-button"
         [disabled]="loading">
-        <span *ngIf="!loading">Complete Germination</span>
-        <span *ngIf="loading">Germinating...</span>
+        <span *ngIf="!loading">Completar Registro</span>
+        <span *ngIf="loading">Registrando...</span>
         <ion-icon name="arrow-forward-outline" slot="end" aria-hidden="true"></ion-icon>
       </ion-button>
 
       <!-- Enlace inferior -->
       <p class="signin-prompt">
-        Already part of the network?
-        <a routerLink="/auth/login" class="link-signin">Sign in</a>
+        ¿Ya eres parte de la red?
+        <a routerLink="/auth/login" class="link-signin">Inicia sesión</a>
       </p>
 
     </form>

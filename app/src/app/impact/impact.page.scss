@@ -1,18 +1,9 @@
 // ─── Impact Page — RedAlimento ────────────────────────────────────────────────
 // Sigue los design tokens definidos en src/theme/variables.scss
 
-// ── Toolbar personalizada ────────────────────────────────────────────────────
-.impact-toolbar {
-  --background: var(--ra-green-800);
-  --color: #ffffff;
 
-  &__title {
-    font-family: var(--ra-font-display);
-    font-size: 18px;
-    font-weight: 700;
-    color: #ffffff;
-  }
-}
+
+
 
 // ── Scroll container ─────────────────────────────────────────────────────────
 .impact-content {
@@ -20,12 +11,20 @@
 }
 
 .impact-container {
-  max-width: 480px;
+  max-width: 600px;
   margin: 0 auto;
   padding: 20px 16px 40px;
   display: flex;
   flex-direction: column;
   gap: 16px;
+}
+
+/* ── Desktop adjustments ── */
+@media (min-width: 768px) {
+  .impact-container {
+    padding: 32px 24px 60px;
+    gap: 20px;
+  }
 }
 
 // ── Skeletons ────────────────────────────────────────────────────────────────

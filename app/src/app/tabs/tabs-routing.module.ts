@@ -32,6 +32,10 @@ const routes: Routes = [
         loadChildren: () => import('../cancel-lot/cancel-lot.module').then(m => m.CancelLotPageModule)
       },
       {
+        path: 'ngo-locations',
+        loadChildren: () => import('../ngo-locations/ngo-locations.module').then(m => m.NgoLocationsPageModule)
+      },
+      {
         path: '',
         redirectTo: '/tabs/biome',
         pathMatch: 'full'
