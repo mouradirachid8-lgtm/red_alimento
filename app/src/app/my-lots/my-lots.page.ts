@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import { ToastController } from '@ionic/angular';
 import { LotsService } from 'src/app/core/services/lots';
 import { AuthService } from 'src/app/core/services/auth';
-import { Lot, LotStatus } from 'src/app/models';
+import { Lot, LotStatus, CATEGORY_MAP } from 'src/app/models';
 
 type CancelReason =
   | 'no_time'
@@ -70,6 +70,10 @@ export class MyLotsPage implements OnInit {
       default:
         return this.lots;
     }
+  }
+
+  translateCategory(category: string): string {
+    return CATEGORY_MAP[category] || category;
   }
 
   get lostCount(): number {

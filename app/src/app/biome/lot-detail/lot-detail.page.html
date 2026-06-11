@@ -12,7 +12,8 @@
   </div>
 
   <!-- Content -->
-  <div *ngIf="!isLoading && !error && lot" class="detail-page">
+  <div *ngIf="!isLoading && !error && lot" class="detail-container">
+    <div class="detail-page">
 
     <!-- Header sticky -->
     <div class="detail-header">
@@ -66,7 +67,7 @@
     <div class="section">
       <div class="section-title">Categorías</div>
       <div class="tags-row">
-        <span class="tag">{{ lot.category | titlecase }}</span>
+        <span class="tag">{{ translateCategory(lot.category) }}</span>
       </div>
     </div>
 
@@ -85,19 +86,19 @@
     </div>
 
     <!-- Bottom spacer for the floating slider -->
-    <div style="height: 120px;"></div>
+    <div class="mobile-spacer" style="height: 180px;"></div>
   </div>
 
   <!-- Floating bottom action area -->
-  <div *ngIf="!isLoading && !error && lot" class="bottom-action">
+  <div class="bottom-action">
 
     <!-- Already claimed by current user: slider to cancel (visual-only) -->
     <div *ngIf="claimed" class="slider-container" [class.claiming]="isClaiming">
-      <div class="slider-track cancel-track" #sliderTrack (touchstart)="onSliderTouchStart($event)"
+      <div class="slider-track cancel-track" #sliderTrack [class.dragging]="sliderDragging" (touchstart)="onSliderTouchStart($event)"
         (touchmove)="onSliderTouchMove($event)" (touchend)="onSliderTouchEnd($event)"
         (mousedown)="onSliderMouseDown($event)">
         <div class="slider-fill" [style.width.px]="sliderFill"></div>
-        <div class="slider-thumb cancel-thumb" [style.left.px]="sliderPos" #sliderThumb>
+        <div class="slider-thumb cancel-thumb" [style.left.px]="sliderPos + 12" #sliderThumb>
           <ion-icon name="chevron-forward-outline"></ion-icon>
         </div>
         <span class="slider-label">Desliza para cancelar →</span>
@@ -107,11 +108,11 @@
 
     <!-- Slider to claim -->
     <div *ngIf="!claimed && lot.status === 'available'" class="slider-container" [class.claiming]="isClaiming">
-      <div class="slider-track" #sliderTrack (touchstart)="onSliderTouchStart($event)"
+      <div class="slider-track" #sliderTrack [class.dragging]="sliderDragging" (touchstart)="onSliderTouchStart($event)"
         (touchmove)="onSliderTouchMove($event)" (touchend)="onSliderTouchEnd($event)"
         (mousedown)="onSliderMouseDown($event)">
         <div class="slider-fill" [style.width.px]="sliderFill"></div>
-        <div class="slider-thumb" [style.left.px]="sliderPos" #sliderThumb>
+        <div class="slider-thumb" [style.left.px]="sliderPos + 12" #sliderThumb>
           <ion-icon name="chevron-forward-outline"></ion-icon>
         </div>
         <span class="slider-label">Desliza para reclamar →</span>
@@ -124,6 +125,7 @@
       <ion-icon name="lock-closed-outline"></ion-icon>
       Este lote ya ha sido reclamado
     </div>
+  </div>
   </div>
 
 </ion-content>

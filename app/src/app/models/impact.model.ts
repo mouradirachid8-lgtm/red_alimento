@@ -3,7 +3,7 @@
  * Coinciden con la respuesta de GET /users/me/impact del contrato de API.
  */
 
-export type UserLevel = 'Seedling' | 'Pollinator' | 'Mycelium Guardian';
+export type UserLevel = 'Brote' | 'Polinizador' | 'Guardián del Micelio';
 
 /**
  * Estadísticas de impacto agregadas del usuario autenticado.

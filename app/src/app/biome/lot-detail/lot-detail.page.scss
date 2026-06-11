@@ -333,14 +333,14 @@ ion-content {
   bottom: 0;
   background: rgba(255, 255, 255, 0.18);
   border-radius: 30px;
-  transition: width 0.05s linear;
+  transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   pointer-events: none;
 }
 
 .slider-thumb {
   position: absolute;
   top: 8px;
-  left: 8px;
+  left: 12px;
   width: 44px;
   height: 44px;
   background: #ffffff;
@@ -352,7 +352,12 @@ ion-content {
   color: #2b8a3e;
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
   z-index: 2;
-  transition: left 0.05s linear;
+  transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.slider-track.dragging .slider-thumb,
+.slider-track.dragging .slider-fill {
+  transition: none !important;
 }
 
 .slider-track.cancel-track {
@@ -425,4 +430,80 @@ ion-content {
   color: #888;
   font-size: 14px;
   font-weight: 500;
+}
+
+/* ── Desktop adjustments ── */
+@media (min-width: 768px) {
+  ion-content {
+    --background: #e9ecef;
+  }
+
+  .detail-container {
+    max-width: 960px;
+    margin: 120px auto 60px;
+    display: grid;
+    grid-template-columns: 450px 1fr;
+    grid-auto-rows: min-content;
+    background: #ffffff;
+    border-radius: 28px;
+    overflow: hidden;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.08);
+    position: relative;
+    min-height: 600px;
+  }
+
+  .detail-page {
+    display: contents; 
+  }
+
+  /* Right column by default for all content */
+  .detail-page > * {
+    grid-column: 2 / 3;
+  }
+
+  /* Add side margins to right column elements to prevent them from hugging edges */
+  .detail-page > :not(.hero-image-wrap) {
+    margin-left: 32px !important;
+    margin-right: 32px !important;
+  }
+
+  /* Left column for the hero image */
+  .detail-page > .hero-image-wrap {
+    grid-column: 1 / 2;
+    grid-row: 1 / 20;
+    height: 100%;
+    width: 100%;
+    margin: 0 !important;
+  }
+
+  .hero-image {
+    height: 100%;
+  }
+
+  .detail-header {
+    position: relative;
+    border-bottom: 1px solid #f0f0f0;
+    padding: 24px 0 16px;
+    z-index: 10;
+  }
+
+  .bottom-action {
+    grid-column: 2 / 3;
+    position: sticky;
+    bottom: 0;
+    border-radius: 0;
+    box-shadow: 0 -15px 30px rgba(0,0,0,0.03);
+    border-top: 1px solid #f0f0f0;
+    left: auto;
+    right: auto;
+    max-width: 100%;
+    z-index: 100;
+    padding-left: 32px;
+    padding-right: 32px;
+  }
+
+  .mobile-spacer {
+    display: block !important;
+    height: 40px !important;
+  }
 }

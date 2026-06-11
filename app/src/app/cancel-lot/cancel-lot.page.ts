@@ -1,5 +1,6 @@
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { ToastController } from '@ionic/angular';
 import { LotsService } from 'src/app/core/services/lots';
 
 type CancelReason = 'no_time' | 'not_as_expected' | 'transport_issue' | 'change_of_plans' | 'other';
@@ -15,7 +16,7 @@ interface ReasonOption {
   styleUrls: ['./cancel-lot.page.scss'],
   standalone: false,
 })
-export class CancelLotPage implements OnInit {
+export class CancelLotPage {
   lotId = '';
   lotName = '';
   lotWeight = '';
@@ -37,27 +38,51 @@ export class CancelLotPage implements OnInit {
     private route: ActivatedRoute,
     private router: Router,
     private lotsService: LotsService,
+    private toastCtrl: ToastController
   ) {}
 
-  ngOnInit() {
+  ionViewWillEnter() {
+    // Reset state for when Ionic reuses the component
+    this.cancelled = false;
+    this.isSubmitting = false;
+    this.selectedReason = 'no_time';
+    
+    console.log('CancelLotPage - ionViewWillEnter params:', this.route.snapshot.queryParamMap);
     this.lotId     = this.route.snapshot.queryParamMap.get('lotId') ?? '';
     this.lotName   = this.route.snapshot.queryParamMap.get('name') ?? 'Lote';
     this.lotWeight = this.route.snapshot.queryParamMap.get('weight') ?? '';
     this.isDonor   = this.route.snapshot.queryParamMap.get('isDonor') === 'true';
+    console.log('CancelLotPage - Extracted lotId:', this.lotId, 'isDonor:', this.isDonor);
   }
 
   async confirm() {
-    if (!this.lotId || this.isSubmitting) return;
+    console.log('Botón Cancelar pulsado. lotId:', this.lotId, 'isSubmitting:', this.isSubmitting);
+    if (!this.lotId || this.isSubmitting) {
+      console.log('Bloqueado: lotId está vacío o isSubmitting es true');
+      return;
+    }
+    
     this.isSubmitting = true;
     try {
+      console.log('Iniciando llamada al servicio de Supabase...');
       if (this.isDonor) {
+        console.log('Cancelando como donante...');
         await this.lotsService.cancelLot(this.lotId, this.selectedReason);
       } else {
+        console.log('Cancelando claim como polinizador...');
         await this.lotsService.cancelClaim(this.lotId, this.selectedReason);
       }
+      console.log('Llamada finalizada con éxito. Mostrando pantalla 2.');
       this.cancelled = true;
-    } catch (e) {
+    } catch (e: any) {
       console.error('cancelLot error', e);
+      const toast = await this.toastCtrl.create({
+        message: 'Error al cancelar. Inténtalo de nuevo.',
+        duration: 3000,
+        position: 'top',
+        cssClass: 'premium-toast error-toast',
+      });
+      await toast.present();
     } finally {
       this.isSubmitting = false;
     }

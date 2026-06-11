@@ -14,30 +14,30 @@ const KG_PER_MEAL = 0.33;
 
 /** Definición de los tres niveles del juego */
 const LEVELS: { name: UserLevel; min_kg: number; next_kg: number | null }[] = [
-  { name: 'Seedling',          min_kg: 0,   next_kg: 100  },
-  { name: 'Pollinator',        min_kg: 100, next_kg: 200  },
-  { name: 'Mycelium Guardian', min_kg: 200, next_kg: null },
+  { name: 'Brote',                min_kg: 0,   next_kg: 100  },
+  { name: 'Polinizador',          min_kg: 100, next_kg: 200  },
+  { name: 'Guardián del Micelio', min_kg: 200, next_kg: null },
 ];
 
 /** Logros disponibles en el sistema */
 const ACHIEVEMENT_DEFS: Omit<Achievement, 'unlocked' | 'unlocked_at' | 'progress_pct'>[] = [
   {
     id: 'seedling',
-    name: 'Seedling',
+    name: 'Brote',
     description: 'Primeros 50 kg rescatados',
     threshold_kg: 50,
     emoji: '🌱',
   },
   {
     id: 'pollinator',
-    name: 'Pollinator',
+    name: 'Polinizador',
     description: '100 kg rescatados',
     threshold_kg: 100,
     emoji: '🐝',
   },
   {
     id: 'mycelium_guardian',
-    name: 'Mycelium Guardian',
+    name: 'Guardián del Micelio',
     description: '200 kg rescatados',
     threshold_kg: 200,
     emoji: '🍄',
@@ -151,9 +151,9 @@ export class ImpactService {
   }
 
   private _getLevel(kg: number): UserLevel {
-    if (kg >= 200) return 'Mycelium Guardian';
-    if (kg >= 100) return 'Pollinator';
-    return 'Seedling';
+    if (kg >= 200) return 'Guardián del Micelio';
+    if (kg >= 100) return 'Polinizador';
+    return 'Brote';
   }
 
   private _computeAchievements(kg: number): Achievement[] {

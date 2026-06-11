@@ -1,0 +1,142 @@
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 24px 20px 10px;
+  background: var(--ra-cream-50);
+  
+  .header-text {
+    h2 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--ra-green-800);
+      font-family: var(--ra-font-display);
+    }
+    p {
+      margin: 4px 0 0;
+      font-size: 14px;
+      color: #666;
+    }
+  }
+
+  ion-button {
+    margin: 0;
+    --padding-start: 8px;
+    --padding-end: 8px;
+  }
+}
+
+ion-content {
+  --background: var(--ra-cream-50);
+}
+
+.loading-state, .error-state, .empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  height: 60%;
+  color: #666;
+
+  ion-icon {
+    font-size: 48px;
+    color: #ccc;
+    margin-bottom: 12px;
+  }
+
+  ion-spinner {
+    width: 36px;
+    height: 36px;
+    margin-bottom: 16px;
+    color: var(--ra-green-600);
+  }
+
+  .hint {
+    display: block;
+    margin-top: 8px;
+    font-size: 13px;
+    color: #999;
+  }
+}
+
+.error-state ion-icon {
+  color: #ef4444;
+}
+
+.locations-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.location-card {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+  border: 1px solid rgba(0,0,0,0.03);
+  transition: all 0.2s ease;
+
+  &:active {
+    transform: scale(0.98);
+    background: #f8fcf8;
+  }
+
+  .card-icon {
+    width: 44px;
+    height: 44px;
+    background: rgba(43, 138, 62, 0.1);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    ion-icon {
+      font-size: 22px;
+      color: var(--ra-green-700);
+    }
+  }
+
+  .card-content {
+    flex: 1;
+
+    h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      color: #1a1a1a;
+      line-height: 1.2;
+    }
+
+    .address {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: #666;
+    }
+
+    .distance {
+      margin: 6px 0 0;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ra-green-700);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+
+      ion-icon {
+        font-size: 14px;
+      }
+    }
+  }
+
+  .arrow-icon {
+    color: #ccc;
+    font-size: 20px;
+  }
+}

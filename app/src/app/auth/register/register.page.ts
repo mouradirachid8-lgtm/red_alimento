@@ -26,20 +26,20 @@ export class RegisterPage implements OnInit {
   readonly roleOptions: RoleOption[] = [
     {
       value: 'donor',
-      title: 'I am a Donor',
-      subtitle: '(Shop or Producer)',
+      title: 'Soy un Donante',
+      subtitle: '(Comercio o Productor)',
       icon: 'storefront-outline',
     },
     {
       value: 'pollinator',
-      title: 'I am a Pollinator',
-      subtitle: '(Volunteer Courier)',
+      title: 'Soy un Polinizador',
+      subtitle: '(Voluntario o Repartidor)',
       icon: 'sync-circle-outline',
     },
     {
       value: 'receptor',
-      title: 'I am a Receptor',
-      subtitle: '(NGO or Food Bank)',
+      title: 'Soy un Receptor',
+      subtitle: '(ONG o Banco de Alimentos)',
       icon: 'hand-left-outline',
     },
   ];

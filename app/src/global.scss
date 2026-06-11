@@ -35,6 +35,10 @@ body {
   color: var(--ra-gray-900);
 }
 
+ion-content {
+  --overflow: auto;
+}
+
 h1, h2, h3, .ra-display {
   font-family: var(--ra-font-display);
   color: var(--ra-green-800);
@@ -43,3 +47,98 @@ h1, h2, h3, .ra-display {
 
 /* Leaflet styles (map library) */
 @import "~leaflet/dist/leaflet.css";
+
+/* ── Global Rich Header (Mis Lotes, Impact, Create) ── */
+.rich-header-toolbar {
+  --background: #f5f5f0;
+  --padding-top: 10px;
+  --padding-bottom: 10px;
+  --border-width: 0;
+  border-bottom: 1px solid #d8d1c7;
+}
+
+.rich-header-content {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 16px;
+}
+
+.rich-header-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(47, 107, 47, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  ion-icon {
+    font-size: 22px;
+    color: #2f6b2f;
+  }
+}
+
+.rich-header-text {
+  flex: 1;
+
+  h1 {
+    margin: 0;
+    font-size: 20px;
+    line-height: 1.15;
+    font-weight: 700;
+    color: #1a1a1a;
+  }
+
+  p {
+    margin: 4px 0 0;
+    font-size: 13px;
+    line-height: 1.2;
+    color: #666;
+  }
+}
+
+.rich-header-actions {
+  display: flex;
+  align-items: center;
+}
+
+/* ── Premium Toasts ── */
+.premium-toast {
+  --background: rgba(255, 255, 255, 1);
+  --color: #1a1a1a;
+  --border-radius: 16px;
+  --box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  --padding-start: 16px;
+  --padding-end: 16px;
+  --padding-top: 14px;
+  --padding-bottom: 14px;
+  margin-top: env(safe-area-inset-top, 20px);
+  font-family: var(--ra-font-body);
+
+  &::part(button) {
+    font-weight: 700;
+  }
+
+  &::part(message) {
+    font-weight: 600;
+    font-size: 14px;
+    text-align: center;
+    letter-spacing: -0.01em;
+  }
+
+  &.success-toast {
+    --background: rgba(234, 245, 235, 1);
+    --color: #1a5c2a;
+    border: 1.5px solid rgba(43, 138, 62, 0.2);
+    border-radius: 16px;
+  }
+
+  &.error-toast {
+    --background: rgba(254, 236, 236, 1);
+    --color: #b91c1c;
+    border: 1.5px solid rgba(220, 38, 38, 0.2);
+    border-radius: 16px;
+  }
+}

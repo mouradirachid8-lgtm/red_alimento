@@ -7,7 +7,7 @@
         <img src="assets/logo-hero.png" alt="RedAlimento" class="hero-logo" />
         <div class="active-badge">
           <span class="active-dot"></span>
-          <span class="active-text">ACTIVE NETWORK</span>
+          <span class="active-text">RED ACTIVA</span>
         </div>
       </div>
     </div>
@@ -15,19 +15,19 @@
     <!-- Logo + tagline -->
     <div class="brand">
       <h1 class="brand-name">RedAlimento</h1>
-      <p class="brand-tagline">Nurturing the food rescue ecosystem</p>
+      <p class="brand-tagline">Nutriendo el ecosistema de rescate de alimentos</p>
     </div>
 
     <!-- Formulario -->
     <form [formGroup]="form" (ngSubmit)="onSubmit()" class="login-form">
 
       <div class="field">
-        <label class="field-label">BIO-IDENTIFIER (EMAIL)</label>
+        <label class="field-label">CORREO ELECTRÓNICO</label>
         <ion-input
           type="email"
           inputmode="email"
           autocomplete="email"
-          placeholder="root@mycelium.org"
+          placeholder="root@micelio.org"
           formControlName="email"
           class="custom-input">
           <ion-icon name="mail-outline" slot="end" aria-hidden="true"></ion-icon>
@@ -35,7 +35,7 @@
       </div>
 
       <div class="field">
-        <label class="field-label">SECRET SPORE (PASSWORD)</label>
+        <label class="field-label">CONTRASEÑA</label>
         <ion-input
           type="password"
           autocomplete="current-password"
@@ -58,23 +58,23 @@
         class="enter-button"
         [disabled]="loading">
         <ion-icon name="checkmark-circle-outline" slot="start" aria-hidden="true"></ion-icon>
-        <span *ngIf="!loading">Enter the Network</span>
-        <span *ngIf="loading">Connecting...</span>
+        <span *ngIf="!loading">Entrar a la Red</span>
+        <span *ngIf="loading">Conectando...</span>
       </ion-button>
     </form>
 
     <!-- Enlaces secundarios -->
     <div class="footer-links">
       <p class="forgotten">
-        Forgotten identity?
-        <a routerLink="/auth/recover" class="link-restore">Restore link</a>
+        ¿Has olvidado tu contraseña?
+        <a routerLink="/auth/recover" class="link-restore">Recuperar</a>
       </p>
 
       <div class="divider"></div>
 
       <p class="signup-prompt">
-        New to the network?
-        <a routerLink="/auth/register" class="link-germinate">Germinate (Sign Up)</a>
+        ¿Nuevo en la red?
+        <a routerLink="/auth/register" class="link-germinate">Regístrate</a>
       </p>
     </div>
 

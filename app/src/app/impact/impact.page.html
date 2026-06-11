@@ -1,10 +1,18 @@
-<ion-header>
-  <ion-toolbar class="impact-toolbar">
-    <ion-title class="impact-toolbar__title">Impact</ion-title>
+<ion-header class="ion-no-border">
+  <ion-toolbar class="rich-header-toolbar">
+    <div class="rich-header-content">
+      <div class="rich-header-icon">
+        <ion-icon name="bar-chart-outline"></ion-icon>
+      </div>
+      <div class="rich-header-text">
+        <h1>Tu Impacto</h1>
+        <p>El efecto positivo de tu huella</p>
+      </div>
+    </div>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true" class="impact-content">
+<ion-content class="impact-content">
 
   <!-- ─── Skeleton mientras carga ──────────────────────────────────── -->
   <ng-container *ngIf="loading">

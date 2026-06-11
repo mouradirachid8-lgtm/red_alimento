@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { SupabaseService } from './supabase';
-import { Claim, CreateLotPayload, Lot } from 'src/app/models';
+import { Claim, CreateLotPayload, Lot, NgoLocation } from 'src/app/models';
 
 @Injectable({
   providedIn: 'root',
@@ -37,55 +37,18 @@ export class LotsService {
     return data as Lot;
   }
 
-  // Obtener lotes disponibles y los reclamados por el usuario
+  // Obtener lotes disponibles que no han caducado
   async getAvailableLots(): Promise<Lot[]> {
-    const { data: userData } = await this.supabase.client.auth.getUser();
-    const userId = userData?.user?.id;
+    const now = new Date().toISOString();
 
-    // 1. Obtener lotes disponibles
-    const { data: availableData, error: availableError } = await this.supabase.client
+    const { data, error } = await this.supabase.client
       .from('lots')
       .select('*')
-      .eq('status', 'available');
+      .eq('status', 'available')
+      .gte('expires_at', now);
 
-    if (availableError) throw availableError;
-    const availableLots = (availableData || []) as Lot[];
-
-    if (!userId) {
-      return availableLots;
-    }
-
-    // 2. Obtener reclamaciones del usuario para incluir sus lotes reclamados
-    const { data: claimsData, error: claimsError } = await this.supabase.client
-      .from('claims')
-      .select('lot_id')
-      .or(`pollinator_id.eq.${userId},receptor_id.eq.${userId}`);
-
-    if (claimsError) throw claimsError;
-    const claimedLotIds = (claimsData || []).map(c => c.lot_id);
-
-    if (claimedLotIds.length === 0) {
-      return availableLots;
-    }
-
-    // 3. Obtener los detalles de esos lotes reclamados por el usuario
-    const { data: claimedLotsData, error: claimedLotsError } = await this.supabase.client
-      .from('lots')
-      .select('*')
-      .in('id', claimedLotIds);
-
-    if (claimedLotsError) throw claimedLotsError;
-    const claimedLots = (claimedLotsData || []) as Lot[];
-
-    // Combinar y evitar duplicados
-    const combined = [...availableLots];
-    for (const lot of claimedLots) {
-      if (!combined.some(l => l.id === lot.id)) {
-        combined.push(lot);
-      }
-    }
-
-    return combined;
+    if (error) throw error;
+    return (data || []) as Lot[];
   }
 
   // GET /lots/:id — obtiene un lote por su ID (Feature 4)
@@ -106,6 +69,7 @@ export class LotsService {
       .from('claims')
       .select('*')
       .eq('lot_id', lotId)
+      .is('cancelled_at', null)
       .maybeSingle();
 
     return (data as Claim) || null;
@@ -113,7 +77,7 @@ export class LotsService {
 
   // POST /lots/:id/claim — reclama un lote disponible (Feature 4)
   // Inserta en la tabla `claims` y actualiza el status del lote.
-  async claimLot(lotId: string): Promise<void> {
+  async claimLot(lotId: string, ngoLocationId?: string): Promise<void> {
     const { data: userData, error: userError } =
       await this.supabase.client.auth.getUser();
 
@@ -139,6 +103,18 @@ export class LotsService {
       claimInsert['receptor_id'] = userId;
     } else {
       claimInsert['pollinator_id'] = userId;
+      if (ngoLocationId) {
+        claimInsert['ngo_location_id'] = ngoLocationId;
+        // Obtenemos el ong_id de esa location para guardarlo como receptor_id
+        const { data: loc } = await this.supabase.client
+          .from('ngo_locations')
+          .select('ong_id')
+          .eq('id', ngoLocationId)
+          .single();
+        if (loc && loc.ong_id) {
+          claimInsert['receptor_id'] = loc.ong_id;
+        }
+      }
     }
 
     // 1. Insertar la reclamación en la tabla claims
@@ -180,10 +156,20 @@ export class LotsService {
 
     if (claimError) throw claimError;
 
-    // 2. Devolver el lote a 'available'
+    // 2. Comprobar si el lote ya ha caducado
+    const { data: lotData } = await this.supabase.client
+      .from('lots')
+      .select('expires_at')
+      .eq('id', lotId)
+      .single();
+
+    const isExpired = lotData && new Date(lotData.expires_at) < new Date();
+    const newStatus = isExpired ? 'expired' : 'available';
+
+    // 3. Actualizar el lote a 'available' o 'expired'
     const { error: lotError } = await this.supabase.client
       .from('lots')
-      .update({ status: 'available' })
+      .update({ status: newStatus })
       .eq('id', lotId);
 
     if (lotError) throw lotError;
@@ -239,7 +225,8 @@ export class LotsService {
       const { data: claims, error: claimsError } = await this.supabase.client
         .from('claims')
         .select('lot_id')
-        .or(`pollinator_id.eq.${userId},receptor_id.eq.${userId}`);
+        .or(`pollinator_id.eq.${userId},receptor_id.eq.${userId}`)
+        .is('cancelled_at', null);
       if (claimsError) throw claimsError;
 
       const lotIds = (claims || []).map((c: any) => c.lot_id);
@@ -253,5 +240,96 @@ export class LotsService {
       if (error) throw error;
       return (data || []) as Lot[];
     }
+  }
+
+  private distance(lat1: number, lon1: number, lat2: number, lon2: number): number {
+    const R = 6371; // km
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLon = (lon2 - lon1) * Math.PI / 180;
+    const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+      Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return R * c;
+  }
+
+  // Obtener ONGs cercanas
+  async getNearbyNgoLocations(userLat: number, userLng: number, radiusKm: number = 10): Promise<NgoLocation[]> {
+    const { data, error } = await this.supabase.client
+      .from('ngo_locations')
+      .select('*');
+
+    if (error) throw error;
+    if (!data) return [];
+
+    const locations: NgoLocation[] = data;
+    
+    // Filtrar por distancia localmente (Haversine)
+    const nearbyLocations = locations.map(loc => {
+      loc.distanceKm = this.distance(userLat, userLng, loc.lat, loc.lng);
+      return loc;
+    }).filter(loc => loc.distanceKm !== undefined && loc.distanceKm <= 40)
+      .sort((a, b) => (a.distanceKm || 0) - (b.distanceKm || 0));
+
+    return nearbyLocations;
+  }
+
+  // Obtener mis sedes (Para ONGs)
+  async getMyNgoLocations(): Promise<NgoLocation[]> {
+    const { data: userData, error: userError } = await this.supabase.client.auth.getUser();
+    if (userError || !userData.user) throw new Error('No hay usuario logueado');
+
+    const { data, error } = await this.supabase.client
+      .from('ngo_locations')
+      .select('*')
+      .eq('ong_id', userData.user.id)
+      .order('created_at', { ascending: false });
+
+    if (error) throw error;
+    return (data || []) as NgoLocation[];
+  }
+
+  // Crear una nueva sede
+  async createNgoLocation(name: string, address: string, contactPhone: string, lat: number, lng: number): Promise<void> {
+    const { data: userData, error: userError } = await this.supabase.client.auth.getUser();
+    if (userError || !userData.user) throw new Error('No hay usuario logueado');
+
+    const { error } = await this.supabase.client
+      .from('ngo_locations')
+      .insert({
+        ong_id: userData.user.id,
+        name: name,
+        address: address,
+        lat: lat,
+        lng: lng,
+        contact_phone: contactPhone
+      });
+
+    if (error) throw error;
+  }
+
+  // Eliminar una sede
+  async deleteNgoLocation(id: string): Promise<void> {
+    const { error } = await this.supabase.client
+      .from('ngo_locations')
+      .delete()
+      .eq('id', id);
+
+    if (error) throw error;
+  }
+  // Actualizar una sede
+  async updateNgoLocation(id: string, name: string, address: string, contactPhone: string, lat: number, lng: number): Promise<void> {
+    const { error } = await this.supabase.client
+      .from('ngo_locations')
+      .update({
+        name: name,
+        address: address,
+        lat: lat,
+        lng: lng,
+        contact_phone: contactPhone
+      })
+      .eq('id', id);
+
+    if (error) throw error;
   }
 }

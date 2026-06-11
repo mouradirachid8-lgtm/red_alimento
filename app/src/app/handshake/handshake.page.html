@@ -1,16 +1,18 @@
-<ion-header [translucent]="true">
-  <ion-toolbar class="custom-toolbar">
-    <ion-title>QR Handshake</ion-title>
+<ion-header class="ion-no-border">
+  <ion-toolbar class="rich-header-toolbar">
+    <div class="rich-header-content">
+      <div class="rich-header-icon">
+        <ion-icon name="scan-outline"></ion-icon>
+      </div>
+      <div class="rich-header-text">
+        <h1>Intercambio QR</h1>
+        <p>Valida la entrega de alimentos</p>
+      </div>
+    </div>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true" class="handshake-content">
-  <!-- Cabecera condensada para iOS -->
-  <ion-header collapse="condense">
-    <ion-toolbar class="custom-toolbar">
-      <ion-title size="large">QR Handshake</ion-title>
-    </ion-toolbar>
-  </ion-header>
+<ion-content class="handshake-content page-wrapper">
 
   <!-- PANTALLA DE ÉXITO PREMIUM (Waggle Dance Success) -->
   <div class="success-screen" *ngIf="successData">
@@ -189,6 +191,20 @@
                     </ion-select-option>
                   </ion-select>
                 </ion-item>
+              </div>
+
+              <!-- Información del Destino (ONG Location) -->
+              <div class="destination-info" *ngIf="selectedClaim?.ngo_locations">
+                <div class="destination-card">
+                  <div class="dest-icon">
+                    <ion-icon name="business"></ion-icon>
+                  </div>
+                  <div class="dest-details">
+                    <p class="dest-label">Llevar a la Sede:</p>
+                    <p class="dest-name">{{ selectedClaim.ngo_locations.name }}</p>
+                    <p class="dest-address">{{ selectedClaim.ngo_locations.address }}</p>
+                  </div>
+                </div>
               </div>
 
               <!-- Lógica si está escaneando -->
