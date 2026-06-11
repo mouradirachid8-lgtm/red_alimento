@@ -1,0 +1,291 @@
+ion-content {
+  --background: #f5f5f0;
+}
+
+
+
+.refresh-btn {
+  --color: #1a1a1a;
+  --background-hover: rgba(0, 0, 0, 0.05);
+  --background-activated: transparent;
+  --background-focused: transparent;
+  --ripple-color: transparent;
+  --border-radius: 50%;
+  margin: 0;
+}
+
+.segment-toolbar {
+  --background: #f5f5f0;
+  --border-width: 0;
+  padding: 0 16px 10px;
+}
+
+.custom-segment {
+  background: rgba(0, 0, 0, 0.05);
+  border-radius: 12px;
+  padding: 4px;
+
+  ion-segment-button {
+    --color: #666;
+    --color-checked: #1a1a1a;
+    --indicator-color: #ffffff;
+    --border-radius: 8px;
+    margin: 0;
+    min-height: 36px;
+    font-weight: 600;
+    font-size: 0.85rem;
+    letter-spacing: -0.2px;
+
+    &::part(indicator-background) {
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+  }
+}
+
+.custom-badge {
+  background: #ff4757;
+  color: white;
+  border-radius: 10px;
+  padding: 2px 6px;
+  font-size: 0.7rem;
+  margin-left: 6px;
+  font-weight: 700;
+  vertical-align: middle;
+}
+
+// ── Layout Wrapper (Desktop & Mobile) ───────────────────────────────
+.page-wrapper {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 8px 16px;
+}
+
+// ── States ───────────────────────────────────────────────────────────
+.loading-container,
+.error-container,
+.empty-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 24px;
+  text-align: center;
+  gap: 16px;
+  color: #666;
+}
+
+.error-icon,
+.empty-icon {
+  font-size: 64px;
+  opacity: 0.2;
+  color: #1a1a1a;
+}
+
+.empty-title {
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin: 0;
+  color: #1a1a1a;
+}
+
+.empty-sub {
+  font-size: 0.95rem;
+  margin: 0;
+  max-width: 320px;
+  line-height: 1.5;
+}
+
+.retry-btn {
+  --background: #2b8a3e;
+  --color: #fff;
+  --border-radius: 20px;
+  --padding-start: 24px;
+  --padding-end: 24px;
+  font-weight: 600;
+  margin-top: 10px;
+  box-shadow: 0 4px 12px rgba(43, 138, 62, 0.3);
+}
+
+// ── Lost banner ───────────────────────────────────────────────────────
+.lost-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 16px 0 8px;
+  padding: 16px;
+  background: rgba(255, 165, 2, 0.1);
+  border-radius: 16px;
+  font-size: 0.85rem;
+  color: #d35400;
+  line-height: 1.5;
+
+  ion-icon {
+    font-size: 22px;
+    color: #e67e22;
+    flex-shrink: 0;
+  }
+}
+
+// ── List & Cards ──────────────────────────────────────────────────────
+.lots-list {
+  background: transparent;
+  padding: 0;
+  margin-top: 12px;
+}
+
+.lot-item-sliding {
+  margin-bottom: 16px;
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.06);
+  background: transparent;
+}
+
+.swipe-cancel-btn {
+  --background: #ff4757;
+  padding: 0 24px;
+}
+
+.lot-card {
+  --background: #ffffff;
+  --border-radius: 24px;
+  --padding-start: 0;
+  --inner-padding-end: 0;
+  --padding-top: 0;
+  --padding-bottom: 0;
+  border-radius: 24px;
+  
+  &:active {
+    transform: scale(0.98);
+    transition: transform 0.1s ease;
+  }
+  transition: transform 0.2s ease;
+}
+
+.lot-card-inner {
+  width: 100%;
+  padding: 20px;
+}
+
+// ── Status row ────────────────────────────────────────────────────────
+.lot-status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.75rem;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-weight: 700;
+  
+  ion-icon {
+    font-size: 14px;
+  }
+
+  &.status-available { background: rgba(43, 138, 62, 0.1); color: #2b8a3e; }
+  &.status-claimed { background: rgba(98, 0, 234, 0.1); color: #6200ea; }
+  &.status-delivered { background: rgba(0, 0, 0, 0.05); color: #1a1a1a; }
+  &.status-cancelled { background: rgba(255, 71, 87, 0.1); color: #ff4757; }
+  &.status-lost { background: rgba(230, 126, 34, 0.1); color: #e67e22; }
+}
+
+.lot-date {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #a0a0a0;
+}
+
+// ── Lot info ──────────────────────────────────────────────────────────
+.lot-name {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #1a1a1a;
+  margin-bottom: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  letter-spacing: -0.3px;
+}
+
+.lot-desc {
+  font-size: 0.9rem;
+  color: #666;
+  margin-bottom: 16px;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+// ── Chips ─────────────────────────────────────────────────────────────
+.lot-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #f5f5f0;
+  color: #1a1a1a;
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
+
+  ion-icon {
+    font-size: 14px;
+    color: #2b8a3e;
+  }
+  
+  &.expiry-chip {
+    background: rgba(255, 165, 2, 0.1);
+    color: #d35400;
+    ion-icon { color: #e67e22; }
+  }
+}
+
+// ── Cancel action ─────────────────────────────────────────────────────
+.lot-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 4px;
+  border-top: 1px solid #f0f0f0;
+  padding-top: 12px;
+
+  .action-btn {
+    background: transparent;
+    color: #ff4757;
+    font-weight: 700;
+    font-size: 0.9rem;
+    padding: 8px 16px;
+    border-radius: 20px;
+    background: rgba(255, 71, 87, 0.1);
+    border: none;
+    cursor: pointer;
+    
+    &:active {
+      opacity: 0.7;
+    }
+  }
+}
+
+/* ── Desktop adjustments ── */
+@media (min-width: 768px) {
+  .segment-toolbar {
+    padding: 0 24px 10px;
+  }
+  .page-wrapper {
+    margin-top: 20px;
+  }
+}

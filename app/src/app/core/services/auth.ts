@@ -165,4 +165,21 @@ sendPasswordRecovery(email: string): Observable<void> {
     })
   );
 }
+
+/**
+ * Actualiza la contraseña del usuario autenticado.
+ * Se usa en la pantalla /auth/reset, después de que Supabase haya
+ * validado el token del email y creado una sesión temporal.
+ */
+updatePassword(newPassword: string): Observable<void> {
+  const request = this.supabase.client.auth.updateUser({
+    password: newPassword,
+  });
+
+  return from(request).pipe(
+    map(({ error }) => {
+      if (error) throw error;
+    })
+  );
+}
 }

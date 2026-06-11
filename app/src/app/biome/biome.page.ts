@@ -1,9 +1,11 @@
 import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
 import * as L from 'leaflet';
 import { GeolocationService } from 'src/app/core/services/geolocation';
 import { geocode, GeocodeResult, reverseGeocode } from 'src/app/core/services/geocoding';
 import { AlertController } from '@ionic/angular';
 import { LotsService } from 'src/app/core/services/lots';
+import { Lot, CATEGORY_MAP } from 'src/app/models';
 import { SupabaseService } from 'src/app/core/services/supabase';
 
 @Component({
@@ -20,18 +22,28 @@ export class BiomePage implements OnInit {
   private lastCenter?: { lat: number; lng: number };
   public radiusKm = 50; // default search radius in km
 
-  ngOnInit() {}
+  // ── Preview card state ──
+  selectedLot: Lot | null = null;
+  selectedLotGeo: GeocodeResult | null = null;
+  selectedLotDistKm: number | null = null;
+
+  ngOnInit() { }
+
+  translateCategory(category: string): string {
+    return CATEGORY_MAP[category] || category;
+  }
 
   constructor(
-    private geo: GeolocationService, 
-    private alertCtrl: AlertController, 
+    private geo: GeolocationService,
+    private alertCtrl: AlertController,
     private lotsService: LotsService,
+    private router: Router,
     private supabaseService: SupabaseService
-  ) { 
+  ) {
     try {
       const raw = localStorage.getItem('geocodeCacheV2');
       if (raw) this.geocodeCache = JSON.parse(raw);
-    } catch {}
+    } catch { }
 
     // Helper global temporal para el botón de reclamación
     (window as any).claimLotHelper = (lotId: string) => {
@@ -39,14 +51,32 @@ export class BiomePage implements OnInit {
     };
   }
 
-  
-
   ionViewDidEnter() {
+    this.closePreview(); // Clear any stale selected lot state
     this.initMap();
-    // Ask user if they want to share location
-    this.askForLocationPermission();
+    
+    const savedLat = localStorage.getItem('userLat');
+    const savedLng = localStorage.getItem('userLng');
+    
+    if (savedLat && savedLng) {
+      const lat = parseFloat(savedLat);
+      const lng = parseFloat(savedLng);
+      setTimeout(() => {
+        try { this.map?.invalidateSize(); } catch (err) { console.warn('invalidateSize failed', err); }
+        try {
+          this.map?.setView([lat, lng], 15);
+          this.addUserMarker(lat, lng);
+          try { this.userMarker?.openPopup(); } catch { }
+          void this.loadLotsAround(lat, lng, this.radiusKm);
+        } catch (err) { console.warn('setView/addMarker failed', err); }
+      }, 150);
+    } else {
+      // Ask user if they want to share location
+      this.askForLocationPermission();
+    }
+    
     // Leaflet needs to recalculate size when container is visible
-    setTimeout(() => { try { this.map?.invalidateSize(); } catch {} }, 250);
+    setTimeout(() => { try { this.map?.invalidateSize(); } catch { } }, 250);
   }
 
   ionViewWillLeave() {
@@ -54,6 +84,9 @@ export class BiomePage implements OnInit {
       this.map.remove();
       this.map = undefined;
     }
+    this.userMarker = undefined;
+    this.lotMarkers = [];
+    this.selectedLot = null;
   }
 
   private async initMap() {
@@ -62,54 +95,51 @@ export class BiomePage implements OnInit {
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; OpenStreetMap contributors'
     }).addTo(this.map);
-
-    // Do not request location here automatically — ask user explicitly first.
   }
 
-  private async askForLocationPermission(){
+  private async askForLocationPermission() {
     const alert = await this.alertCtrl.create({
       header: 'Ubicación Necesaria',
       message: 'Para poder ver los lotes de alimentos disponibles a tu alrededor, es necesario tener una ubicación aproximada. Por favor, comparte tu ubicación o introduce tu ciudad/barrio.',
       backdropDismiss: false,
       buttons: [
-        { text: 'Introducir manualmente', handler: () => {
-            void (async () => { try { await alert.dismiss(); } catch {} ; try { await this.promptForCoords(); } catch {} })();
+        {
+          text: 'Introducir manualmente', handler: () => {
+            void (async () => { try { await alert.dismiss(); } catch { }; try { await this.promptForCoords(); } catch { } })();
           }
         },
-        { text: 'Usar mi GPS', handler: () => {
-            // Dismiss the alert before calling geolocation so the browser prompt isn't hidden
+        {
+          text: 'Usar mi GPS', handler: () => {
             void (async () => {
-              try { await alert.dismiss(); } catch {}
+              try { await alert.dismiss(); } catch { }
               try {
                 const pos = await this.geo.getCurrentPosition();
                 console.log('Geolocation position:', pos);
+                localStorage.setItem('userLat', pos.lat.toString());
+                localStorage.setItem('userLng', pos.lng.toString());
                 if (this.map) {
-                  // small delay to let layout settle then invalidate size and center
                   setTimeout(() => {
                     try { this.map?.invalidateSize(); } catch (err) { console.warn('invalidateSize failed', err); }
                     try {
                       this.map?.setView([pos.lat, pos.lng], 15);
                       this.addUserMarker(pos.lat, pos.lng);
-                      // open popup on user marker to confirm
-                      try { this.userMarker?.openPopup(); } catch {}
+                      try { this.userMarker?.openPopup(); } catch { }
                       void this.loadLotsAround(pos.lat, pos.lng, this.radiusKm);
                     } catch (err) { console.warn('setView/addMarker failed', err); }
                   }, 150);
                 }
               } catch (e) {
                 console.warn('user denied or error', e);
-                // If permission was denied, offer instructions and manual coords input
                 try {
                   const code = (e && (e as any).code) || (e && (e as any).errno);
                   if (code === 1) {
                     this.showGeoDeniedAlert();
                   } else if (code === 3) {
-                    // Timeout
                     this.showGeoTimeoutAlert();
                   } else {
-                    this.showGeoDeniedAlert(); // fallback
+                    this.showGeoDeniedAlert();
                   }
-                } catch {}
+                } catch { }
               }
             })();
           }
@@ -120,24 +150,20 @@ export class BiomePage implements OnInit {
     await alert.present();
   }
 
-  private addUserMarker(lat:number,lng:number){
+  private addUserMarker(lat: number, lng: number) {
     if (!this.map) return;
-    if (this.userMarker) this.userMarker.setLatLng([lat,lng]);
-    else this.userMarker = L.circleMarker([lat,lng],{
-      radius:8,color:'#2b8a3e',fillColor:'#2b8a3e',fillOpacity:0.9
+    if (this.userMarker) this.userMarker.setLatLng([lat, lng]);
+    else this.userMarker = L.circleMarker([lat, lng], {
+      radius: 8, color: '#2b8a3e', fillColor: '#2b8a3e', fillOpacity: 0.9
     }).addTo(this.map).bindPopup('Tú estás aquí');
   }
 
-  // Load real lots from Supabase, geocode their addresses and show markers near center
-  private async loadLotsAround(lat:number,lng:number, radiusKm = 20) {
+  private async loadLotsAround(lat: number, lng: number, radiusKm = 20) {
     if (!this.map) return;
     try {
-      // remember last center for debug reloads
       this.lastCenter = { lat, lng };
       (window as any).__lastLotsCenter = this.lastCenter;
-      // expose a helper to reload with a custom radius from the console
       (window as any).reloadLots = (r?: number) => { try { void this.loadLotsAround(lat, lng, r ?? radiusKm); } catch (e) { console.warn('reloadLots failed', e); } };
-      // clear previous lot markers
       this.lotMarkers.forEach(m => m.remove()); this.lotMarkers = [];
 
       const lots = await this.lotsService.getAvailableLots();
@@ -147,11 +173,9 @@ export class BiomePage implements OnInit {
         return;
       }
 
-      // Get address details for center (to compare city/postcode)
       let centerInfo: GeocodeResult | null = null;
       try { centerInfo = await reverseGeocode(lat, lng); } catch (e) { centerInfo = null; }
 
-      // For each lot, geocode (with cache) and if within radius add marker
       const debug: any[] = [];
       for (const lot of lots) {
         const addr = (lot.address || '').trim();
@@ -163,15 +187,13 @@ export class BiomePage implements OnInit {
           if (!r) continue;
           g = r;
           this.geocodeCache[addr] = r;
-          try { localStorage.setItem('geocodeCacheV2', JSON.stringify(this.geocodeCache)); } catch {}
+          try { localStorage.setItem('geocodeCacheV2', JSON.stringify(this.geocodeCache)); } catch { }
         }
 
         const d = this.distanceKm(lat, lng, g.lat, g.lng);
         debug.push({ lotId: lot.id, addr, geocode: g, distanceKm: d });
         console.log('loadLotsAround: lot', lot.id, 'addr', addr, 'geocode', g, 'distanceKm', d.toFixed(3));
-        // If within radius -> show
         let show = d <= radiusKm;
-        // Otherwise, if center and lot share postal code or city name, show too
         try {
           const lotAddr = (g && (g as any).address) || null;
           const centerAddr = (centerInfo && (centerInfo as any).address) || null;
@@ -182,13 +204,13 @@ export class BiomePage implements OnInit {
             const centerCity = (centerAddr.city || centerAddr.town || centerAddr.village || centerAddr.county || '').toString().toLowerCase();
             if (lotPost && centerPost && lotPost === centerPost) show = true;
             if (!show && lotCity && centerCity && lotCity.includes(centerCity)) show = true;
-            // also fallback: if displayName contains center city
             if (!show && centerCity && (g.displayName || '').toLowerCase().includes(centerCity)) show = true;
           }
         } catch (err) { /* ignore */ }
 
         if (show) {
-          // create marker
+          const isClaimed = lot.status === 'claimed';
+          const urgencyColor = isClaimed ? '#6200ea' : (lot.urgency === 'high' ? '#e67e22' : lot.urgency === 'medium' ? '#f39c12' : '#2b8a3e');
           const getCategoryEmoji = (cat: string) => {
             const emojis: Record<string, string> = {
               'fruit': '🍎', 'vegetables': '🥦', 'bakery': '🍞', 'dairy': '🧀',
@@ -198,54 +220,31 @@ export class BiomePage implements OnInit {
             return emojis[cat] || '📦';
           };
           const emoji = getCategoryEmoji(lot.category);
-          
+          const badgeHtml = isClaimed
+            ? `<div style="position:absolute;top:0;right:0;width:18px;height:18px;background:#4caf50;color:white;border-radius:9px;font-size:11px;display:flex;justify-content:center;align-items:center;border:1.5px solid white;font-weight:bold;z-index:4;">✓</div>`
+            : '';
+
           const html = `
             <div style="display:flex;flex-direction:column;align-items:center;position:relative;">
-              <div style="width:48px;height:48px;border-radius:24px;background-color:#2b8a3e;color:white;display:flex;justify-content:center;align-items:center;font-size:24px;border:3px solid #fff;box-shadow:0 4px 10px rgba(0,0,0,0.2);z-index:2;">
+              <div style="width:52px;height:52px;border-radius:26px;background-color:${urgencyColor};color:white;display:flex;justify-content:center;align-items:center;font-size:26px;border:3px solid #fff;box-shadow:0 4px 10px rgba(0,0,0,0.2);z-index:2;position:relative;">
                 ${emoji}
+                ${badgeHtml}
               </div>
               <div class="weight-badge" style="margin-top:-8px;background:#333;color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;font-weight:bold;z-index:3;box-shadow:0 2px 4px rgba(0,0,0,0.2);">
                 ${lot.weight_kg}kg
               </div>
             </div>`;
-          const icon = L.divIcon({ className: 'custom-div-icon', html, iconSize: [48, 64], iconAnchor: [24,64] });
+          const icon = L.divIcon({ className: 'custom-div-icon', html, iconSize: [52, 68], iconAnchor: [26, 68] });
           const marker = L.marker([g.lat, g.lng], { icon }).addTo(this.map);
 
-          const getCategoryPhoto = (cat: string) => {
-            const photos: Record<string, string> = {
-              'fruit': '1610832958506-aa56368176cf',
-              'vegetables': '1597362925123-77861d3fbac7',
-              'bakery': '1509440159596-0249088772ff',
-              'dairy': '1628088062820-0e0bd3115469',
-              'meat': '1603048297172-c92544798d5e',
-              'fish': '1615141982325-46f5409848bd',
-              'drinks': '1556881286-fc6915169721',
-              'canned': '1587049352847-81a56d773c1c',
-              'frozen': '1550828520-4cb496926fc9',
-              'other': '1542838132-92c53300491e'
-            };
-            const id = photos[cat] || '1542838132-92c53300491e';
-            return `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=320&h=150&q=80`;
-          };
-          const imageUrl = getCategoryPhoto(lot.category);
-          
-          const popupHtml = `
-            <div style="margin:-14px -20px 10px -20px; border-radius: 12px 12px 0 0; overflow: hidden; height: 120px;">
-              <img src="${imageUrl}" style="width:100%; height:100%; object-fit:cover; display:block;" onerror="this.src='https://loremflickr.com/320/150/food/all'"/>
-            </div>
-            <strong style="font-size:16px;">${lot.name}</strong>
-            <div style="margin-top:6px; color:#555;">
-              <span style="background:#2b8a3e; color:#fff; padding:2px 8px; border-radius:12px; font-weight:bold; font-size:12px;">${lot.weight_kg} kg</span>
-              <span style="background:#f0f0f0; padding:2px 8px; border-radius:12px; font-size:12px; margin-left:4px; text-transform:capitalize;">${lot.category}</span>
-            </div>
-            <div style="margin-top:10px; font-size:13px; line-height:1.4;">${lot.address}</div>
-            <div style="margin-top:4px; font-size:11px; color:#888; line-height:1.3;">${g.displayName}</div>
-            <div style="margin-top:8px; font-size:12px; font-weight:bold; color:#2b8a3e;">A ${d.toFixed(2)} km de ti</div>
-            <button onclick="window.claimLotHelper('${lot.id}')" style="margin-top:12px; background:#2b8a3e; color:white; border:none; padding:8px 12px; border-radius:6px; cursor:pointer; font-weight:bold; width:100%;">
-              Reclamar Lote 📦
-            </button>
-          `;
-          marker.bindPopup(popupHtml, { minWidth: 220 });
+          // On click: open the preview card instead of a popup
+          const capturedLot = lot;
+          const capturedGeo = g;
+          const capturedDist = d;
+          marker.on('click', () => {
+            this.openPreview(capturedLot, capturedGeo, capturedDist);
+          });
+
           this.lotMarkers.push(marker);
         }
       }
@@ -255,14 +254,74 @@ export class BiomePage implements OnInit {
     }
   }
 
-  // Haversine distance in km
-  private distanceKm(lat1:number, lon1:number, lat2:number, lon2:number){
-    const toRad = (v:number) => v * Math.PI / 180;
+  // ── Preview card ──
+
+  openPreview(lot: Lot, geo: GeocodeResult, distKm: number) {
+    this.selectedLot = lot;
+    this.selectedLotGeo = geo;
+    this.selectedLotDistKm = distKm;
+  }
+
+  closePreview() {
+    this.selectedLot = null;
+    this.selectedLotGeo = null;
+    this.selectedLotDistKm = null;
+  }
+
+  get selectedLotImage(): string {
+    if (!this.selectedLot) return '';
+    const photos: Record<string, string> = {
+      'fruit': '1610832958506-aa56368176cf',
+      'vegetables': '1597362925123-77861d3fbac7',
+      'bakery': '1509440159596-0249088772ff',
+      'dairy': '1628088062820-0e0bd3115469',
+      'meat': '1603048297172-c92544798d5e',
+      'fish': '1615141982325-46f5409848bd',
+      'drinks': '1556881286-fc6915169721',
+      'canned': '1587049352847-81a56d773c1c',
+      'frozen': '1550828520-4cb496926fc9',
+      'other': '1542838132-92c53300491e'
+    };
+    const id = photos[this.selectedLot.category] || '1542838132-92c53300491e';
+    return `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=320&h=140&q=80`;
+  }
+
+  get selectedLotDistance(): string {
+    if (this.selectedLotDistKm == null) return '—';
+    const m = Math.round(this.selectedLotDistKm * 1000);
+    return m < 1000 ? `${m}m` : `${(m / 1000).toFixed(1)}km`;
+  }
+
+  get selectedLotExpiry(): string {
+    if (!this.selectedLot) return '—';
+    const now = new Date().getTime();
+    const exp = new Date(this.selectedLot.expires_at).getTime();
+    const diffMs = exp - now;
+    if (diffMs <= 0) return 'Cad.';
+    const mins = Math.floor(diffMs / 60000);
+    if (mins < 60) return `${mins}m`;
+    return `${Math.floor(mins / 60)}h`;
+  }
+
+  goToDetail() {
+    if (!this.selectedLot) return;
+    const distLabel = this.selectedLotDistance;
+    const params: any = { dist: distLabel };
+    if (this.lastCenter) {
+      params['lat'] = this.lastCenter.lat;
+      params['lng'] = this.lastCenter.lng;
+    }
+    this.router.navigate(['/tabs/biome/lot', this.selectedLot.id], { queryParams: params });
+  }
+
+  // ── Haversine distance in km ──
+  private distanceKm(lat1: number, lon1: number, lat2: number, lon2: number) {
+    const toRad = (v: number) => v * Math.PI / 180;
     const R = 6371;
-    const dLat = toRad(lat2-lat1);
-    const dLon = toRad(lon2-lon1);
-    const a = Math.sin(dLat/2)*Math.sin(dLat/2) + Math.cos(toRad(lat1))*Math.cos(toRad(lat2))*Math.sin(dLon/2)*Math.sin(dLon/2);
-    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    const dLat = toRad(lat2 - lat1);
+    const dLon = toRad(lon2 - lon1);
+    const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     return R * c;
   }
 
@@ -270,7 +329,8 @@ export class BiomePage implements OnInit {
     if (!this.map) return;
     try {
       const pos = await this.geo.getCurrentPosition();
-      // ensure layout settled
+      localStorage.setItem('userLat', pos.lat.toString());
+      localStorage.setItem('userLng', pos.lng.toString());
       setTimeout(() => {
         try { this.map?.invalidateSize(); } catch (err) { console.warn('invalidateSize failed', err); }
         try { this.map?.setView([pos.lat, pos.lng], 15); } catch (err) { console.warn('setView failed', err); }
@@ -284,17 +344,16 @@ export class BiomePage implements OnInit {
             fillOpacity: 0.9,
           }).addTo(this.map!);
         }
-        try { this.userMarker?.openPopup(); } catch {}
-        try { void this.loadLotsAround(pos.lat, pos.lng, this.radiusKm); } catch {}
+        try { this.userMarker?.openPopup(); } catch { }
+        try { void this.loadLotsAround(pos.lat, pos.lng, this.radiusKm); } catch { }
       }, 120);
     } catch (err) {
       console.warn('Recenter failed', err);
-      // if permission denied, show helper
-      try { if ((err as any).code === 1) this.showGeoDeniedAlert(); } catch {}
+      try { if ((err as any).code === 1) this.showGeoDeniedAlert(); } catch { }
     }
   }
 
-  private async showGeoDeniedAlert(){
+  private async showGeoDeniedAlert() {
     const alert = await this.alertCtrl.create({
       header: 'Permiso de ubicación denegado',
       message: `No hemos podido acceder a tu ubicación. Para ver los lotes necesitas introducirla manualmente.`,
@@ -307,7 +366,7 @@ export class BiomePage implements OnInit {
     await alert.present();
   }
 
-  public async promptForCoords(){
+  public async promptForCoords() {
     const alert = await this.alertCtrl.create({
       header: 'Introducir ubicación',
       message: 'Introduce latitud,longitud (ej: 38.345,-0.483) o Ciudad, País (ej: Valencia, España)',
@@ -317,28 +376,31 @@ export class BiomePage implements OnInit {
       ],
       buttons: [
         { text: 'Atrás', role: 'cancel', handler: () => { this.askForLocationPermission(); } },
-        { text: 'Ir', handler: async (data) => {
+        {
+          text: 'Ir', handler: async (data) => {
             const raw = (data.location || '').toString().trim();
             if (!raw) {
               this.promptForCoords();
               return;
             }
-            // try parse as numeric pair
             const numericMatch = raw.match(/\s*([+-]?\d+(?:\.\d+)?)\s*,\s*([+-]?\d+(?:\.\d+)?)\s*/);
             if (numericMatch) {
               const lat = parseFloat(numericMatch[1]);
               const lng = parseFloat(numericMatch[2]);
-              if (!isNaN(lat) && !isNaN(lng)){
-                try { this.map?.setView([lat, lng], 15); this.addUserMarker(lat,lng); void this.loadLotsAround(lat,lng, this.radiusKm); } catch (e){ console.warn('manual setView failed', e); }
+              if (!isNaN(lat) && !isNaN(lng)) {
+                localStorage.setItem('userLat', lat.toString());
+                localStorage.setItem('userLng', lng.toString());
+                try { this.map?.setView([lat, lng], 15); this.addUserMarker(lat, lng); try { this.userMarker?.openPopup(); } catch { } void this.loadLotsAround(lat, lng, this.radiusKm); } catch (e) { console.warn('manual setView failed', e); }
               }
               return;
             }
 
-            // otherwise treat as address (city, country) and geocode
             try {
               const res = await geocode(raw);
               if (res) {
-                try { this.map?.setView([res.lat, res.lng], 13); this.addUserMarker(res.lat,res.lng); void this.loadLotsAround(res.lat,res.lng, this.radiusKm); } catch (e){ console.warn('geocode setView failed', e); }
+                localStorage.setItem('userLat', res.lat.toString());
+                localStorage.setItem('userLng', res.lng.toString());
+                try { this.map?.setView([res.lat, res.lng], 13); this.addUserMarker(res.lat, res.lng); try { this.userMarker?.openPopup(); } catch { } void this.loadLotsAround(res.lat, res.lng, this.radiusKm); } catch (e) { console.warn('geocode setView failed', e); }
                 return;
               } else {
                 const fail = await this.alertCtrl.create({ header: 'No encontrado', message: 'No se ha encontrado la ubicación. Inténtalo de nuevo.', backdropDismiss: false, buttons: [{ text: 'OK', handler: () => this.promptForCoords() }] });
@@ -356,14 +418,14 @@ export class BiomePage implements OnInit {
     await alert.present();
   }
 
-  private async showGeoTimeoutAlert(){
+  private async showGeoTimeoutAlert() {
     const alert = await this.alertCtrl.create({
       header: 'Tiempo de espera agotado',
       message: 'No se ha podido obtener tu ubicación a tiempo. Asegúrate de que el dispositivo tiene activada la localización y prueba de nuevo.',
       backdropDismiss: false,
       buttons: [
         { text: 'Atrás', role: 'cancel', handler: () => { this.askForLocationPermission(); } },
-        { text: 'Reintentar GPS', handler: async () => { try { await this.recenter(); } catch {} } },
+        { text: 'Reintentar GPS', handler: async () => { try { await this.recenter(); } catch { } } },
         { text: 'Introducir manualmente', handler: () => { this.promptForCoords(); } }
       ]
     });
@@ -417,7 +479,7 @@ export class BiomePage implements OnInit {
       }
 
       // Crear las opciones para el diálogo de selección de ONG
-      const inputs = receptors.map((r, index) => ({
+      const inputs = receptors.map((r: { id: string; name?: string; email?: string }, index: number) => ({
         name: 'receptor',
         type: 'radio' as const,
         label: r.name || r.email || `ONG ${index + 1}`,

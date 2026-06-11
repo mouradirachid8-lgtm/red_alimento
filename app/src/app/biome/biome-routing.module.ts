@@ -7,6 +7,10 @@ const routes: Routes = [
   {
     path: '',
     component: BiomePage
+  },
+  {
+    path: 'lot/:id',
+    loadChildren: () => import('./lot-detail/lot-detail.module').then(m => m.LotDetailPageModule)
   }
 ];
 

@@ -1,18 +1,35 @@
-<ion-content [fullscreen]="true" class="create-screen">
+<ion-header class="ion-no-border">
+  <ion-toolbar class="rich-header-toolbar">
+    
+    <div class="rich-header-content" *ngIf="!createdLot">
+      <div class="rich-header-icon">
+        <ion-icon name="cube-outline"></ion-icon>
+      </div>
+      <div class="rich-header-text">
+        <h1>Crear Nuevo Pedido</h1>
+        <p>Comparte alimento y genera impacto</p>
+      </div>
+    </div>
+
+    <div class="rich-header-content" *ngIf="createdLot">
+      <div class="rich-header-actions" style="margin-right: 4px;">
+        <ion-button (click)="backToForm()" fill="clear" color="dark" class="rich-header-btn">
+          <ion-icon slot="icon-only" name="chevron-back-outline"></ion-icon>
+        </ion-button>
+      </div>
+      <div class="rich-header-text">
+        <h1>Pedido Creado</h1>
+        <p>Tu pedido ya está visible</p>
+      </div>
+    </div>
+
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="create-screen">
   <div class="mobile-shell">
 
     <ng-container *ngIf="!createdLot; else successView">
-
-      <div class="page-topbar">
-        <div class="topbar-icon">
-          <ion-icon name="cube-outline"></ion-icon>
-        </div>
-
-        <div>
-          <h1>Crear Nuevo Pedido</h1>
-          <p>Comparte alimento y genera impacto</p>
-        </div>
-      </div>
 
       <div class="form-card">
         <h2 class="section-title">Información del Producto</h2>
@@ -129,17 +146,6 @@
     </ng-container>
 
     <ng-template #successView>
-
-      <div class="page-topbar success-topbar">
-        <button type="button" class="back-button" (click)="backToForm()">
-          <ion-icon name="chevron-back-outline"></ion-icon>
-        </button>
-
-        <div>
-          <h1>Pedido Creado</h1>
-          <p>Tu pedido ya está visible</p>
-        </div>
-      </div>
 
       <div class="success-hero">
         <div class="success-icon">

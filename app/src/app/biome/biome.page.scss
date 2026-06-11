@@ -1,92 +1,407 @@
-ion-content, #map {
-	height: 100%;
+ion-content,
+#map {
+  height: 100%;
 }
 
 #map {
-	width: 100%;
-	/* Make full-viewport so there is no white bar at the top */
-	height: 100vh;
-	display: block;
-	position: relative;
+  width: 100%;
+  /* Make full-viewport so there is no white bar at the top */
+  height: 100vh;
+  display: block;
+  position: relative;
 }
 
 .leaflet-container {
-	font: inherit;
+  font: inherit;
 }
 
 /* Biome top card */
 .biome-top {
-	position: fixed;
-	top: 48px; /* move further below the toolbar to avoid overlap */
-	left: 12px;
-	right: 12px;
-	z-index: 1100;
-	display: flex;
-	justify-content: space-between;
-	gap: 12px;
-	pointer-events: none; /* allow clicks to pass to map except controls */
+  position: fixed;
+  top: 48px;
+  /* move further below the toolbar to avoid overlap */
+  left: 12px;
+  right: 12px;
+  z-index: 1100;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  pointer-events: none;
+  /* allow clicks to pass to map except controls */
+}
+
+@media (min-width: 768px) {
+  .biome-top {
+    left: 32px;
+    right: 32px;
+  }
 }
 
 /* Hide the internal toolbar-content for this page to avoid it overlapping the map */
 :host ::ng-deep ion-toolbar .toolbar-content {
-	display: none !important;
+  display: none !important;
 }
 
 /* Hide the page's top header so the map can reach the top of the viewport */
 :host ::ng-deep ion-header {
-	display: none !important;
+  display: none !important;
 }
 
 /* Hide collapsed header/title inside content to avoid duplicate 'biome' text */
-:host ::ng-deep ion-header[collapse="condense"] { display: none !important; }
+:host ::ng-deep ion-header[collapse="condense"] {
+  display: none !important;
+}
 
 /* Move Leaflet left-side controls (zoom) to the right so they don't collide with the card */
 /* Move left controls to right, but push them down so they don't overlap the card */
-:host ::ng-deep .leaflet-top.leaflet-left { left: auto !important; right: 12px !important; }
-:host ::ng-deep .leaflet-bottom.leaflet-left { left: auto !important; right: 12px !important; }
-:host ::ng-deep .leaflet-top.leaflet-right { top: 160px !important; }
-:host ::ng-deep .leaflet-top.leaflet-left { top: 160px !important; }
+:host ::ng-deep .leaflet-top.leaflet-left {
+  left: auto !important;
+  right: 12px !important;
+}
+
+:host ::ng-deep .leaflet-bottom.leaflet-left {
+  left: auto !important;
+  right: 12px !important;
+}
+
+@media (min-width: 768px) {
+  :host ::ng-deep .leaflet-top.leaflet-left,
+  :host ::ng-deep .leaflet-bottom.leaflet-left {
+    right: 32px !important;
+  }
+}
+
+:host ::ng-deep .leaflet-top.leaflet-right {
+  top: 160px !important;
+}
+
+:host ::ng-deep .leaflet-top.leaflet-left {
+  top: 160px !important;
+}
 
 /* Slightly reduce map grid opacity when card is visible */
-#map::before { opacity: 0.85; }
+#map::before {
+  opacity: 0.85;
+}
 
 .biome-card {
-	pointer-events: auto;
-	display: flex;
-	align-items: center;
-	background: #ffffff;
-	padding: 12px 16px;
-	border-radius: 18px;
-	box-shadow: 0 8px 20px rgba(33,33,33,0.08);
-	min-width: 220px;
-	max-width: 70%;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  background: #ffffff;
+  padding: 12px 16px;
+  border-radius: 18px;
+  box-shadow: 0 8px 20px rgba(33, 33, 33, 0.08);
+  min-width: 220px;
+  max-width: 70%;
 }
 
 .biome-card-left {
-	width: 44px;
-	height: 44px;
-	border-radius: 12px;
-	background: linear-gradient(180deg,#f0faf3,#e6f6ea);
-	display:flex;align-items:center;justify-content:center;margin-right:12px;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #f0faf3, #e6f6ea);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 12px;
 }
-.biome-leaf{color:#2b8a3e;font-size:22px}
-.biome-title{font-weight:700;color:#0f5132}
-.biome-sub{font-size:12px;color:#51625a}
 
-.biome-legend{pointer-events:auto;background:#fff;padding:10px;border-radius:12px;box-shadow:0 6px 18px rgba(33,33,33,0.06);align-self:start}
-.legend-item{display:flex;align-items:center;gap:8px;font-size:13px;color:#334}
-.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
-.dot.urgent{background:#ff9f1c}
-.dot.medium{background:#ffb74d}
-.dot.low{background:#2b8a3e}
+.biome-leaf {
+  color: #2b8a3e;
+  font-size: 22px
+}
+
+.biome-title {
+  font-weight: 700;
+  color: #0f5132
+}
+
+.biome-sub {
+  font-size: 12px;
+  color: #51625a
+}
+
+.biome-legend {
+  pointer-events: auto;
+  background: #fff;
+  padding: 10px;
+  border-radius: 12px;
+  box-shadow: 0 6px 18px rgba(33, 33, 33, 0.06);
+  align-self: start
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #334
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block
+}
+
+.dot.urgent {
+  background: #ff9f1c
+}
+
+.dot.medium {
+  background: #ffb74d
+}
+
+.dot.low {
+  background: #2b8a3e
+}
 
 /* Map grid subtle background: use repeating linear gradients as overlay */
-#map::before{
-	content:"";
-	position:absolute;inset:0;pointer-events:none;z-index:0;
-	background-image: linear-gradient(rgba(0,0,0,0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,0.02) 1px, transparent 1px);
-	background-size: 120px 120px, 120px 120px;
+#map::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image: linear-gradient(rgba(0, 0, 0, 0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 0, 0, 0.02) 1px, transparent 1px);
+  background-size: 120px 120px, 120px 120px;
 }
 
 /* small badge for weight (we'll use Leaflet divIcon for markers) */
-.weight-badge{background:#fff;padding:6px 8px;border-radius:16px;box-shadow:0 6px 12px rgba(0,0,0,0.12);font-weight:600}
+.weight-badge {
+  background: #fff;
+  padding: 6px 8px;
+  border-radius: 16px;
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.12);
+  font-weight: 600
+}
+
+/* ─────────────────────────────────────────────
+   Lot Preview Card (bottom sheet)
+───────────────────────────────────────────── */
+
+.lot-preview-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  background: transparent;
+
+  &.visible {
+    display: block;
+  }
+}
+
+.lot-preview-card {
+  position: fixed;
+  bottom: -110%;
+  left: 16px;
+  right: 16px;
+  max-width: 500px;
+  margin: 0 auto;
+  z-index: 1000;
+  background: #ffffff;
+  border-radius: 28px;
+  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.18);
+  padding: 12px 20px 24px;
+  transition: bottom 0.35s cubic-bezier(0.34, 1.05, 0.64, 1);
+
+  &.visible {
+    /* Set a bottom margin so it floats above the edge or tab bar */
+    bottom: 16px;
+  }
+}
+
+/* Drag handle pill */
+.preview-handle-bar {
+  width: 40px;
+  height: 4px;
+  background: #ddd;
+  border-radius: 2px;
+  margin: 0 auto 16px;
+}
+
+/* Close × button */
+.preview-close {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  background: #f2f2ee;
+  border: none;
+  border-radius: 50%;
+  width: 28px;
+  height: 28px;
+  font-size: 13px;
+  color: #666;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+
+/* Top: thumbnail + title block */
+.preview-top {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  margin-bottom: 16px;
+}
+
+.preview-thumb {
+  width: 76px;
+  height: 76px;
+  object-fit: cover;
+  border-radius: 16px;
+  flex-shrink: 0;
+}
+
+.preview-title-block {
+  flex: 1;
+  min-width: 0;
+}
+
+.preview-name {
+  font-size: 17px;
+  font-weight: 800;
+  color: #111;
+  line-height: 1.25;
+  margin-bottom: 5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.preview-desc {
+  font-size: 13px;
+  color: #777;
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Stats chips */
+.preview-stats {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.preview-stat {
+  flex: 1;
+  background: #f6f6f2;
+  border-radius: 14px;
+  padding: 10px 10px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+}
+
+.ps-icon {
+  font-size: 17px;
+  margin-bottom: 3px;
+}
+
+.ps-icon.dist {
+  color: #2b8a3e;
+}
+
+.ps-icon.weight {
+  color: #2b8a3e;
+}
+
+.ps-icon.time {
+  color: #e07b1a;
+}
+
+.ps-value {
+  font-size: 14px;
+  font-weight: 800;
+  color: #111;
+  line-height: 1.1;
+}
+
+.expiry-val {
+  color: #e07b1a;
+}
+
+.ps-label {
+  font-size: 10.5px;
+  color: #aaa;
+  font-weight: 400;
+}
+
+/* Tags */
+.preview-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 18px;
+}
+
+.preview-tag {
+  background: #eef7ef;
+  color: #1a5c2a;
+  border-radius: 20px;
+  padding: 4px 13px;
+  font-size: 12.5px;
+  font-weight: 600;
+  border: 1px solid #c8e8cc;
+}
+
+.preview-tag.active-order-tag {
+  background: #1e6b2e;
+  color: #fff;
+  border: 1px solid #1e6b2e;
+}
+
+/* CTA button */
+.preview-cta {
+  width: 100%;
+  background: #1e6b2e;
+  color: #fff;
+  border: none;
+  border-radius: 16px;
+  padding: 17px 20px;
+  font-size: 15.5px;
+  font-weight: 700;
+  cursor: pointer;
+  letter-spacing: 0.15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: transform 0.12s ease, background 0.2s;
+
+  &:active {
+    background: #154d22;
+    transform: scale(0.98);
+  }
+}
+
+.cta-chevron {
+  font-size: 18px;
+}
+
+/* FAB Adjustments */
+ion-fab {
+  transition: transform 0.35s cubic-bezier(0.34, 1.05, 0.64, 1) !important;
+  
+  &.preview-open {
+    /* Push the FAB up more so it doesn't overlap with the taller lot preview card */
+    transform: translateY(-360px) !important;
+  }
+}
+
+@media (min-width: 768px) {
+  ion-fab[horizontal="end"] {
+    /* Move the FAB 16px further left (Ionic default is 16px, this makes it 32px from the edge) */
+    margin-right: 16px; 
+  }
+}

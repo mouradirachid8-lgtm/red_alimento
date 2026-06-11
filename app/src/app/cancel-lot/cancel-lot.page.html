@@ -1,0 +1,85 @@
+<!-- ── Pantalla 1: Formulario de cancelación ── -->
+<ion-content *ngIf="!cancelled" class="cancel-content">
+  <div class="cancel-sheet">
+
+    <!-- Header -->
+    <div class="sheet-header">
+      <button class="close-btn" (click)="goBack()">
+        <ion-icon name="close-outline"></ion-icon>
+      </button>
+      <div class="sheet-title-block">
+        <span class="sheet-title">Cancelar Pedido</span>
+        <span class="sheet-subtitle">{{ lotName }}{{ lotWeight ? ' · ' + lotWeight + 'kg' : '' }}</span>
+      </div>
+    </div>
+
+    <!-- Warning banner -->
+    <div class="warning-banner">
+      <ion-icon name="warning-outline"></ion-icon>
+      <div>
+        <strong>¿Estás seguro?</strong>
+        <p>Esta acción no se puede deshacer.</p>
+      </div>
+    </div>
+
+    <!-- Reasons -->
+    <div class="reasons-section">
+      <p class="reasons-label">Motivo de cancelación</p>
+      <div class="reasons-list">
+        <label
+          *ngFor="let r of reasons"
+          class="reason-item"
+          [class.selected]="selectedReason === r.value"
+          (click)="selectedReason = r.value">
+          <span class="radio-circle">
+            <span class="radio-dot" *ngIf="selectedReason === r.value"></span>
+          </span>
+          {{ r.label }}
+        </label>
+      </div>
+    </div>
+
+    <!-- Info box -->
+    <div class="info-box">
+      <p class="info-title">Información importante</p>
+      <ul>
+        <li *ngIf="!isDonor">El lote quedará disponible para otros usuarios</li>
+        <li *ngIf="isDonor">El lote será retirado definitivamente de la aplicación</li>
+        <li>No habrá penalización por esta cancelación</li>
+        <li>Recibirás una notificación de confirmación</li>
+      </ul>
+    </div>
+
+    <!-- Actions -->
+    <div class="actions">
+      <button class="btn-confirm" (click)="confirm()" [disabled]="isSubmitting">
+        <ion-spinner *ngIf="isSubmitting" name="crescent"></ion-spinner>
+        <span *ngIf="!isSubmitting">Confirmar Cancelación</span>
+      </button>
+      <button class="btn-back" (click)="goBack()">Volver al Pedido</button>
+    </div>
+
+  </div>
+</ion-content>
+
+<!-- ── Pantalla 2: Confirmación ── -->
+<ion-content *ngIf="cancelled" class="cancel-content">
+  <div class="success-sheet">
+
+    <div class="success-icon-wrap">
+      <ion-icon name="alert-circle-outline" class="success-icon"></ion-icon>
+    </div>
+
+    <h2 class="success-title">Pedido Cancelado</h2>
+    <p class="success-sub">Tu pedido ha sido cancelado exitosamente</p>
+
+    <div class="success-note">
+      <ion-icon name="ellipse-outline"></ion-icon>
+      <span *ngIf="!isDonor">El lote estará disponible nuevamente para otros usuarios</span>
+      <span *ngIf="isDonor">El lote ha sido retirado definitivamente</span>
+    </div>
+
+    <button class="btn-confirm" (click)="goHome()">Volver al inicio</button>
+
+  </div>
+</ion-content>

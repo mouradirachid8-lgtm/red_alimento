@@ -1,10 +1,18 @@
-<ion-header>
-  <ion-toolbar class="impact-toolbar">
-    <ion-title class="impact-toolbar__title">Impact</ion-title>
+<ion-header class="ion-no-border">
+  <ion-toolbar class="rich-header-toolbar">
+    <div class="rich-header-content">
+      <div class="rich-header-icon">
+        <ion-icon name="bar-chart-outline"></ion-icon>
+      </div>
+      <div class="rich-header-text">
+        <h1>Tu Impacto</h1>
+        <p>El efecto positivo de tu huella</p>
+      </div>
+    </div>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true" class="impact-content">
+<ion-content class="impact-content">
 
   <!-- ─── Skeleton mientras carga ──────────────────────────────────── -->
   <ng-container *ngIf="loading">
@@ -78,7 +86,7 @@
           <div class="stat-item" id="stat-kg">
             <div class="stat-item__icon">♻️</div>
             <span class="stat-item__value">{{ dashboard.stats.kg_rescued }}</span>
-            <span class="stat-item__label">Kg Rescatados</span>
+            <span class="stat-item__label">{{ kgLabel }}</span>
           </div>
 
           <div class="stat-item" id="stat-co2">
@@ -91,7 +99,7 @@
         <div class="stat-item stat-item--wide" id="stat-deliveries">
           <div class="stat-item__icon">🚚</div>
           <span class="stat-item__value">{{ dashboard.stats.deliveries_completed }}</span>
-          <span class="stat-item__label">Entregas Completadas</span>
+          <span class="stat-item__label">{{ deliveriesLabel }}</span>
         </div>
       </div>
 
@@ -163,7 +171,7 @@
               <ion-icon name="checkmark-circle-outline" class="activity-item__icon"></ion-icon>
             </div>
             <div class="activity-item__body">
-              <p class="activity-item__action">Entrega completada</p>
+              <p class="activity-item__action">{{ activityLabel }}</p>
               <p class="activity-item__name">{{ item.lot_name }}</p>
               <p class="activity-item__weight">{{ item.weight_kg }} kg</p>
             </div>
@@ -191,7 +199,7 @@
     <div class="impact-container">
       <div class="empty-state">
         <ion-icon name="leaf-outline" aria-hidden="true"></ion-icon>
-        <p>¡Completa tu primera entrega para ver tu impacto!</p>
+        <p>{{ emptyStateLabel }}</p>
       </div>
     </div>
   </ng-container>

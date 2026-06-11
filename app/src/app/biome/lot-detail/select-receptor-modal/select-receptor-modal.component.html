@@ -1,0 +1,48 @@
+<ion-header class="ion-no-border">
+  <div class="modal-header">
+    <div class="header-text">
+      <h2>¿A dónde lo llevas?</h2>
+      <p>Selecciona la sede de la ONG de destino</p>
+    </div>
+    <ion-button fill="clear" color="dark" (click)="cancel()">
+      <ion-icon slot="icon-only" name="close-outline"></ion-icon>
+    </ion-button>
+  </div>
+</ion-header>
+
+<ion-content class="ion-padding">
+  
+  <div *ngIf="isLoading" class="loading-state">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Buscando sedes cercanas...</p>
+  </div>
+
+  <div *ngIf="error" class="error-state">
+    <ion-icon name="alert-circle-outline"></ion-icon>
+    <p>{{ error }}</p>
+  </div>
+
+  <div *ngIf="!isLoading && !error && locations.length === 0" class="empty-state">
+    <ion-icon name="sad-outline"></ion-icon>
+    <p>No hay sedes de ONG a menos de 10km.</p>
+    <span class="hint">No puedes reclamar este lote.</span>
+  </div>
+
+  <div class="locations-list" *ngIf="!isLoading && locations.length > 0">
+    <div class="location-card" *ngFor="let loc of locations" (click)="selectLocation(loc)" tappable>
+      <div class="card-icon">
+        <ion-icon name="business-outline"></ion-icon>
+      </div>
+      <div class="card-content">
+        <h3>{{ loc.name }}</h3>
+        <p class="address">{{ loc.address }}</p>
+        <p class="distance">
+          <ion-icon name="location-outline"></ion-icon>
+          A {{ (loc.distanceKm || 0).toFixed(1) }} km de ti
+        </p>
+      </div>
+      <ion-icon name="chevron-forward-outline" class="arrow-icon"></ion-icon>
+    </div>
+  </div>
+
+</ion-content>

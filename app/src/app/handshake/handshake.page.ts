@@ -11,7 +11,7 @@ import * as QRCode from 'qrcode';
   styleUrls: ['./handshake.page.scss'],
   standalone: false,
 })
-export class HandshakePage implements OnInit, OnDestroy, AfterViewChecked {
+export class HandshakePage implements OnDestroy, AfterViewChecked {
   @ViewChild('qrCanvas') qrCanvas!: ElementRef<HTMLCanvasElement>;
 
   // Información de perfil e interfaz
@@ -40,7 +40,7 @@ export class HandshakePage implements OnInit, OnDestroy, AfterViewChecked {
     private qrService: QRService
   ) {}
 
-  async ngOnInit() {
+  async ionViewWillEnter() {
     await this.loadUserProfile();
   }
 
@@ -51,6 +51,7 @@ export class HandshakePage implements OnInit, OnDestroy, AfterViewChecked {
 
   ionViewWillLeave() {
     this.cleanupScanner();
+    this.clearCountdown();
   }
 
   ngAfterViewChecked() {

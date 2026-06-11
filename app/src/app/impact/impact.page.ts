@@ -26,14 +26,37 @@ export class ImpactPage implements OnInit {
       .join('');
   }
 
-  /** Etiqueta legible del rol */
   get roleLabel(): string {
     const map: Record<string, string> = {
       donor: 'Donante Activo',
       pollinator: 'Polinizador Activo',
-      receptor: 'Receptor Activo',
+      receptor: 'Centro Receptor',
     };
     return map[this.profile?.role ?? ''] ?? 'Miembro de la Red';
+  }
+
+  get kgLabel(): string {
+    if (this.profile?.role === 'donor') return 'Kg Donados';
+    if (this.profile?.role === 'receptor') return 'Kg Recibidos';
+    return 'Kg Rescatados';
+  }
+
+  get deliveriesLabel(): string {
+    if (this.profile?.role === 'donor') return 'Lotes Donados';
+    if (this.profile?.role === 'receptor') return 'Entregas Recibidas';
+    return 'Entregas Completadas';
+  }
+
+  get activityLabel(): string {
+    if (this.profile?.role === 'donor') return 'Lote donado';
+    if (this.profile?.role === 'receptor') return 'Lote recibido';
+    return 'Entrega completada';
+  }
+
+  get emptyStateLabel(): string {
+    if (this.profile?.role === 'donor') return '¡Completa tu primera donación para ver tu impacto!';
+    if (this.profile?.role === 'receptor') return '¡Recibe tu primer lote para ver tu impacto!';
+    return '¡Completa tu primera entrega para ver tu impacto!';
   }
 
   constructor(
@@ -44,6 +67,15 @@ export class ImpactPage implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    this.authService.session$.subscribe((session) => {
+      if (!session) {
+        this.profile = null;
+        this.dashboard = null;
+      }
+    });
+  }
+
+  ionViewWillEnter() {
     this.loadData();
   }
 

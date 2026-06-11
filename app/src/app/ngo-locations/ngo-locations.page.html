@@ -1,0 +1,133 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar class="rich-header-toolbar">
+    <div class="rich-header-content">
+      <div class="rich-header-icon">
+        <ion-icon name="business-outline"></ion-icon>
+      </div>
+      <div class="rich-header-text">
+        <h1>Tus Sedes</h1>
+        <p>Gestiona los puntos de entrega</p>
+      </div>
+    </div>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="mobile-shell">
+    
+    <!-- List View -->
+    <ng-container *ngIf="!isAdding">
+      
+      <div *ngIf="isLoading" class="text-center" style="padding-top: 40px;">
+        <ion-spinner color="success"></ion-spinner>
+        <p style="color: var(--text-soft); font-size: 14px; margin-top: 12px;">Cargando tus sedes...</p>
+      </div>
+
+      <div *ngIf="!isLoading && locations.length === 0" class="empty-state animate__animated animate__fadeIn">
+        <div class="empty-icon-wrap">
+          <ion-icon name="home-outline"></ion-icon>
+        </div>
+        <h2>Aún no tienes sedes</h2>
+        <p>Añade tu primer almacén o centro logístico para que los polinizadores sepan a dónde llevar los alimentos.</p>
+      </div>
+
+      <div *ngIf="!isLoading && locations.length > 0" class="locations-list animate__animated animate__fadeIn">
+        
+        <h2 class="section-title">Centros Guardados</h2>
+
+        <div class="location-item" *ngFor="let loc of locations">
+          
+          <div class="location-header">
+            <div class="location-title-wrap">
+              <div class="icon-box">
+                <ion-icon name="business-outline"></ion-icon>
+              </div>
+              <div class="title-text">
+                <h3>{{ loc.name }}</h3>
+                <p>Sede Activa</p>
+              </div>
+            </div>
+            
+            <div class="location-actions">
+              <ion-button fill="clear" color="medium" (click)="openEditForm(loc)">
+                <ion-icon slot="icon-only" name="pencil-outline"></ion-icon>
+              </ion-button>
+              <ion-button fill="clear" color="danger" (click)="deleteLocation(loc.id)">
+                <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+              </ion-button>
+            </div>
+          </div>
+
+          <div class="location-details">
+            <div class="detail-row">
+              <ion-icon name="location-outline"></ion-icon>
+              <span>{{ loc.address }}</span>
+            </div>
+            <div class="detail-row" *ngIf="loc.contact_phone">
+              <ion-icon name="call-outline"></ion-icon>
+              <span>{{ loc.contact_phone }}</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- FAB for adding -->
+      <ion-fab vertical="bottom" horizontal="end" slot="fixed" *ngIf="!isLoading">
+        <ion-fab-button class="premium-fab" (click)="openAddForm()">
+          <ion-icon name="add"></ion-icon>
+        </ion-fab-button>
+      </ion-fab>
+
+    </ng-container>
+
+    <!-- Add/Edit Form View -->
+    <ng-container *ngIf="isAdding">
+      <div class="animate__animated animate__fadeIn">
+        
+        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 20px;">
+          <ion-button fill="clear" color="dark" (click)="cancelAdd()" style="margin: 0; --padding-start: 0; --padding-end: 8px; height: 36px;">
+            <ion-icon slot="icon-only" name="chevron-back-outline"></ion-icon>
+          </ion-button>
+          <h2 class="section-title" style="margin: 0;">{{ editingId ? 'Editar Sede' : 'Nueva Sede' }}</h2>
+        </div>
+
+        <div class="form-card">
+          
+          <div class="field-group">
+            <label>Nombre del Centro</label>
+            <input type="text" [(ngModel)]="newName" placeholder="Ej: Banco de Alimentos Sur" />
+          </div>
+
+          <div class="field-group">
+            <label>Teléfono de Contacto</label>
+            <input type="tel" [(ngModel)]="newPhone" placeholder="Ej: 910 000 000" />
+          </div>
+
+          <div class="field-group">
+            <label>Dirección Exacta</label>
+            <textarea
+              [(ngModel)]="newAddress"
+              placeholder="Ej: Av. Salamanca, 1, 03005, Alicante"
+            ></textarea>
+            <div class="input-hint">
+              <ion-icon name="information-circle-outline"></ion-icon>
+              Formato: Calle, Número, Código Postal, Localidad
+            </div>
+          </div>
+
+          <p class="error-text" *ngIf="errorMessage" style="color: #dc2626; font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 6px; margin-top: 16px;">
+            <ion-icon name="alert-circle-outline" style="font-size: 16px;"></ion-icon>
+            {{ errorMessage }}
+          </p>
+
+          <ion-button expand="block" class="primary-btn" [disabled]="isSaving" (click)="saveLocation()">
+            {{ isSaving ? 'Guardando...' : 'Guardar Sede' }}
+          </ion-button>
+
+        </div>
+      </div>
+    </ng-container>
+
+  </div>
+</ion-content>
