@@ -5,6 +5,8 @@ import { Observable, Subscription } from 'rxjs';
 import { AuthService } from './core/services/auth';
 import { PushService } from './core/services/push';
 import { SupabaseService } from './core/services/supabase';
+import { NotificationsService } from './core/services/notifications';
+import { ToastController } from '@ionic/angular';
 
 @Component({
   selector: 'app-root',
@@ -17,6 +19,7 @@ export class AppComponent implements OnInit, OnDestroy {
   readonly ready$: Observable<boolean>;
 
   private clicksSub?: Subscription;
+  private newNotifSub?: Subscription;
   private authUnsub?: () => void;
 
   constructor(
@@ -24,6 +27,8 @@ export class AppComponent implements OnInit, OnDestroy {
     private router: Router,
     private supabase: SupabaseService,
     private pushService: PushService,
+    private notificationsService: NotificationsService,
+    private toastController: ToastController,
   ) {
     this.ready$ = this.authService.ready$;
   }
@@ -34,12 +39,43 @@ export class AppComponent implements OnInit, OnDestroy {
     // SIGNED_IN (login fresco).
     const { data } = this.supabase.client.auth.onAuthStateChange(
       async (_event, session) => {
-        if (session?.user && this.pushService.getPermissionState() === 'granted') {
-          try {
-            await this.pushService.subscribe(session.user.id);
-          } catch (e) {
-            console.warn('Push re-subscribe failed', e);
+        if (session?.user) {
+          if (this.pushService.getPermissionState() === 'granted') {
+            try {
+              await this.pushService.subscribe(session.user.id);
+            } catch (e) {
+              console.warn('Push re-subscribe failed', e);
+            }
           }
+
+          // In-app notifications toast
+          if (!this.newNotifSub) {
+            this.newNotifSub = this.notificationsService
+              .onNewNotification(session.user.id)
+              .subscribe(async (notif) => {
+                const toast = await this.toastController.create({
+                  header: notif.title,
+                  message: notif.body,
+                  duration: 5000,
+                  position: 'top',
+                  icon: 'trophy',
+                  cssClass: 'premium-toast achievement-toast',
+                  buttons: [
+                    {
+                      text: 'Ver',
+                      role: 'cancel',
+                      handler: () => {
+                        this.router.navigateByUrl('/tabs/impact');
+                      }
+                    }
+                  ]
+                });
+                await toast.present();
+              });
+          }
+        } else {
+          this.newNotifSub?.unsubscribe();
+          this.newNotifSub = undefined;
         }
       },
     );

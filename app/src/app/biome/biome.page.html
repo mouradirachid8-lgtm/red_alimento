@@ -45,7 +45,7 @@
 
     <!-- Top row: thumbnail + title + desc -->
     <div class="preview-top">
-      <img [src]="selectedLotImage" class="preview-thumb" alt="Imagen del lote" />
+      <img [src]="selectedLotImage" (error)="handleImageError($event)" class="preview-thumb" alt="Imagen del lote" />
       <div class="preview-title-block">
         <div class="preview-name">{{ selectedLot.name }}</div>
         <div class="preview-desc">{{ selectedLot.description || 'Alimento disponible para reclamar.' }}</div>

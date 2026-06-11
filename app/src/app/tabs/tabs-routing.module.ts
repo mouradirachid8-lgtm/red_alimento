@@ -20,10 +20,6 @@ const routes: Routes = [
         loadChildren: () => import('../impact/impact.module').then(m => m.ImpactPageModule)
       },
       {
-        path: 'waggle',
-        loadChildren: () => import('../waggle/waggle.module').then(m => m.WagglePageModule)
-      },
-      {
         path: 'create',
         loadChildren: () => import('../create/create.module').then(m => m.CreatePageModule)
       },

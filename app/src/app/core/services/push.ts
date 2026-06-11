@@ -24,7 +24,7 @@ export class PushService {
   }
 
   isSupported(): boolean {
-    return this.swPush.isEnabled && !!environment.vapidPublicKey;
+    return this.swPush.isEnabled && !!(environment as any).vapidPublicKey;
   }
 
   getPermissionState(): PushPermissionState {
@@ -37,7 +37,7 @@ export class PushService {
     if (!this.isSupported()) return;
 
     const subscription = await this.swPush.requestSubscription({
-      serverPublicKey: environment.vapidPublicKey,
+      serverPublicKey: (environment as any).vapidPublicKey,
     });
 
     const json = subscription.toJSON();

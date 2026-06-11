@@ -115,19 +115,23 @@ export class LotDetailPage implements OnInit {
   get categoryImage(): string {
     if (!this.lot) return '';
     const photos: Record<string, string> = {
-      'fruit': '1610832958506-aa56368176cf',
-      'vegetables': '1597362925123-77861d3fbac7',
-      'bakery': '1509440159596-0249088772ff',
-      'dairy': '1628088062820-0e0bd3115469',
-      'meat': '1603048297172-c92544798d5e',
-      'fish': '1615141982325-46f5409848bd',
-      'drinks': '1556881286-fc6915169721',
-      'canned': '1587049352847-81a56d773c1c',
-      'frozen': '1550828520-4cb496926fc9',
-      'other': '1542838132-92c53300491e'
+      'fruit': '1488459716781-31db52582fe9',
+      'vegetables': '1512621776951-a57141f2eefd',
+      'bakery': '1546069901-ba6e2a865bc1',
+      'dairy': '1550583724-b2692b85b150',
+      'meat': '1529692236671-f1f6cf9683ba',
+      'fish': '1519708227418-c8fd9a32b7a2',
+      'drinks': '1513558161293-cdaf765ed2fd',
+      'canned': '1553531384-397c80973a15',
+      'frozen': '1574513685419-27a3c3ce1363',
+      'other': '1493770348161-369560ae357d'
     };
-    const id = photos[this.lot.category] || '1542838132-92c53300491e';
+    const id = photos[this.lot.category] || '1493770348161-369560ae357d';
     return `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=800&h=440&q=80`;
+  }
+
+  handleImageError(event: any) {
+    event.target.src = 'https://images.unsplash.com/photo-1493770348161-369560ae357d?auto=format&fit=crop&w=800&h=440&q=80';
   }
 
   get expiryLabel(): string {

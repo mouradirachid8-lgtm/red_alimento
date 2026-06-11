@@ -141,4 +141,16 @@ h1, h2, h3, .ra-display {
     border: 1.5px solid rgba(220, 38, 38, 0.2);
     border-radius: 16px;
   }
+
+  &.achievement-toast {
+    --background: rgba(255, 248, 235, 1);
+    --color: #8c5000;
+    border: 1.5px solid rgba(231, 138, 31, 0.3);
+    border-radius: 16px;
+
+    &::part(icon) {
+      color: #e78a1f;
+      font-size: 24px;
+    }
+  }
 }

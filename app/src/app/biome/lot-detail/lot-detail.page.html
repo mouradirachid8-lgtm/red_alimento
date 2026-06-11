@@ -28,7 +28,7 @@
 
     <!-- Hero image -->
     <div class="hero-image-wrap">
-      <img [src]="categoryImage" class="hero-image" alt="Imagen del lote" />
+      <img [src]="categoryImage" (error)="handleImageError($event)" class="hero-image" alt="Imagen del lote" />
       <div *ngIf="lot.urgency === 'high'" class="urgency-badge urgent">¡Urgente!</div>
       <div *ngIf="lot.urgency === 'medium'" class="urgency-badge medium">Medio</div>
       <div *ngIf="claimed" class="claimed-overlay-badge">Reclamado</div>

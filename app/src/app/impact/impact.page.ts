@@ -1,9 +1,23 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { AlertController } from '@ionic/angular';
+import { Subscription } from 'rxjs';
+
 import { AuthService } from 'src/app/core/services/auth';
 import { ImpactService } from 'src/app/core/services/impact';
-import { ImpactDashboard, UserProfile } from 'src/app/models';
+import { AchievementsService } from 'src/app/core/services/achievements';
+import { NotificationsService } from 'src/app/core/services/notifications';
+import { PushPermissionState, PushService } from 'src/app/core/services/push';
+
+import {
+  AchievementDefinition,
+  AppNotification,
+  ImpactDashboard,
+  Level,
+  UserAchievement,
+  UserProfile,
+  UserWaggleStats,
+} from 'src/app/models';
 
 @Component({
   selector: 'app-impact',
@@ -11,10 +25,27 @@ import { ImpactDashboard, UserProfile } from 'src/app/models';
   styleUrls: ['./impact.page.scss'],
   standalone: false,
 })
-export class ImpactPage implements OnInit {
+export class ImpactPage implements OnInit, OnDestroy {
   loading = true;
   dashboard: ImpactDashboard | null = null;
   profile: UserProfile | null = null;
+
+  // Gamification (Waggle) state
+  catalog: AchievementDefinition[] = [];
+  unlocked: UserAchievement[] = [];
+  stats: UserWaggleStats | null = null;
+  levels: Level[] = [];
+  notifications: AppNotification[] = [];
+  unreadCount = 0;
+
+  currentLevel?: Level;
+  nextLevel?: Level;
+  xpIntoCurrentLevel = 0;
+  xpToNextLevel = 0;
+  levelProgressPct = 0;
+
+  pushState: PushPermissionState = 'unsupported';
+  private newNotifSub?: Subscription;
 
   /** Iniciales del nombre para el avatar */
   get initials(): string {
@@ -62,6 +93,9 @@ export class ImpactPage implements OnInit {
   constructor(
     private authService: AuthService,
     private impactService: ImpactService,
+    private achievementsService: AchievementsService,
+    private notificationsService: NotificationsService,
+    private pushService: PushService,
     private router: Router,
     private alertController: AlertController,
   ) {}
@@ -73,32 +107,133 @@ export class ImpactPage implements OnInit {
         this.dashboard = null;
       }
     });
+
+    this.pushState = this.pushService.getPermissionState();
   }
 
   ionViewWillEnter() {
     this.loadData();
   }
 
-  loadData(): void {
+  ngOnDestroy() {
+    this.newNotifSub?.unsubscribe();
+  }
+
+  async loadData() {
     this.loading = true;
 
-    // Cargar perfil
+    // Obtener el profile primero
     this.authService.getCurrentProfile().subscribe({
-      next: (profile) => (this.profile = profile),
-      error: (err) => console.error('[ImpactPage] perfil error', err),
-    });
+      next: async (profile) => {
+        this.profile = profile;
+        const userId = profile?.id;
+        
+        if (userId) {
+          try {
+            const [
+              dashboard,
+              catalog,
+              unlocked,
+              stats,
+              levels,
+              notifications,
+              unreadCount
+            ] = await Promise.all([
+              this.impactService.getMyDashboard().toPromise(),
+              this.achievementsService.getCatalog(),
+              this.achievementsService.getUserAchievements(userId),
+              this.achievementsService.getStats(),
+              this.achievementsService.getLevels(),
+              this.notificationsService.list(),
+              this.notificationsService.unreadCount()
+            ]);
 
-    // Cargar dashboard de impacto
-    this.impactService.getMyDashboard().subscribe({
-      next: (dashboard) => {
-        this.dashboard = dashboard;
+            this.dashboard = dashboard || null;
+            this.catalog = catalog;
+            this.unlocked = unlocked;
+            this.stats = stats;
+            this.levels = levels;
+            this.notifications = notifications;
+            this.unreadCount = unreadCount;
+
+            this.computeLevelInfo();
+            
+            if (!this.newNotifSub) {
+              this.subscribeToNewNotifications(userId);
+            }
+          } catch (error) {
+            console.error('[ImpactPage] Error loading dashboard/gamification data', error);
+          }
+        }
+        
         this.loading = false;
       },
       error: (err) => {
-        console.error('[ImpactPage] dashboard error', err);
+        console.error('[ImpactPage] perfil error', err);
         this.loading = false;
       },
     });
+  }
+
+  private computeLevelInfo() {
+    if (!this.stats) return;
+    const xp = this.stats.xp_total;
+
+    this.currentLevel = this.levels.find(l => l.level === this.stats!.current_level);
+    this.nextLevel    = this.levels.find(l => l.level === this.stats!.current_level + 1);
+
+    const currentXpRequired = this.currentLevel?.xp_required ?? 0;
+    this.xpIntoCurrentLevel = xp - currentXpRequired;
+
+    if (this.nextLevel) {
+      const span = this.nextLevel.xp_required - currentXpRequired;
+      this.levelProgressPct = Math.min(100, Math.round((this.xpIntoCurrentLevel / span) * 100));
+      this.xpToNextLevel = this.nextLevel.xp_required - xp;
+    } else {
+      this.levelProgressPct = 100;
+      this.xpToNextLevel = 0;
+    }
+  }
+
+  private subscribeToNewNotifications(userId: string) {
+    this.newNotifSub = this.notificationsService
+      .onNewNotification(userId)
+      .subscribe(() => {
+        this.loadData();
+      });
+  }
+
+  async activatePush() {
+    if (!this.profile?.id) return;
+    await this.pushService.subscribe(this.profile.id);
+    this.pushState = this.pushService.getPermissionState();
+  }
+
+  isUnlocked(achievementId: string): boolean {
+    return this.unlocked.some(u => u.achievement_id === achievementId);
+  }
+
+  unlockedAt(achievementId: string): string | undefined {
+    return this.unlocked.find(u => u.achievement_id === achievementId)?.unlocked_at;
+  }
+
+  async markRead(notif: AppNotification) {
+    if (notif.read_at) return;
+    await this.notificationsService.markRead(notif.id);
+    this.notifications = this.notifications.map(n =>
+      n.id === notif.id ? { ...n, read_at: new Date().toISOString() } : n,
+    );
+    this.unreadCount = Math.max(0, this.unreadCount - 1);
+  }
+
+  async markAllRead() {
+    await this.notificationsService.markAllRead();
+    const now = new Date().toISOString();
+    this.notifications = this.notifications.map(n => ({
+      ...n,
+      read_at: n.read_at ?? now,
+    }));
+    this.unreadCount = 0;
   }
 
   /** Formatea un timestamp ISO a texto relativo amigable */
